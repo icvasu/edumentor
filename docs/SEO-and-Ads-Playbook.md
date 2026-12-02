@@ -49,6 +49,17 @@ Ad groups and example keywords (phrase or exact match):
 - Use Meta's education ad rules: no "guaranteed admission", and no claims about personal attributes ("Are you failing?").
 
 ## 5. SEO roadmap (organic + AI search)
+**Launch-day checklist (in this order):**
+1. Put the real domain in `src/config.js` → `domain`, then rebuild and deploy.
+2. **Google Search Console:** add the domain, verify, and submit `/sitemap.xml`.
+3. **Bing Webmaster Tools:** import from Search Console (one click) and submit the sitemap. ChatGPT search uses Bing's index, so this step matters for AI answers.
+4. Run `node scripts/ping-indexnow.js` to notify Bing about every page right away.
+5. Create a **Google Business Profile** with exactly the same name, address and phone as the site.
+
+**Already done in the code:** titles fit Google's ~60 characters, descriptions fit ~158 characters, every guide page shows "Updated <month year>" and carries `dateModified` (freshness helps both Google and AI answers), Organization + LocalBusiness schema with logo and hours, FAQ schema, a 1200×630 share image for WhatsApp/Facebook/Ads previews, `llms.txt`, AI crawlers allowed, IndexNow key file.
+
+**Honest note:** no one can guarantee the #1 position on Google or in ChatGPT. Rankings come from the steps above plus time (usually 2–6 months for a new domain), real reviews on Google, links from other sites, and adding new useful pages regularly.
+
 1. Connect **Google Search Console** and submit `sitemap.xml`. Put the verification token in `googleSiteVerification`.
 2. Create a **Google Business Profile** for the office with the same name, address and phone as the site. Collect real reviews. This is the biggest local ranking factor for "education consultant near me".
 3. Publish 2–4 blog or guide pages a month targeting questions such as "COMEDK cutoff for CSE", "MBBS fees in Karnataka private colleges", "KCET vs COMEDK". Reuse the page template.

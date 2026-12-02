@@ -484,3 +484,4 @@ a.card:hover,.ccard:hover{transform:none;box-shadow:var(--shadow-lg)}
 .ccard-body .tag,.fact small,.tag{font-size:.75rem}
 .ccard-top .city{font-size:.8rem}
 .logo small{font-size:.75rem;letter-spacing:.04em}
+.updated{margin:12px 0 0;font-size:.85rem;color:#9fb3d4}

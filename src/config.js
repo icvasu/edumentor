@@ -19,6 +19,8 @@ module.exports = {
   address: "Office address, Area, City, State – PIN", // TODO: full office address (builds trust + Google Business Profile)
   city: "Bengaluru",                   // TODO: your main city
   hours: "Mon–Sat, 9:30 AM – 7:30 PM",
+  openingHours: "Mo-Sa 09:30-19:30",  // same hours in Google's format
+  indexNowKey: "4263dc0e967dd8586f9d8c76c73d90d1", // IndexNow key for Bing/ChatGPT search; keep as is
   foundedYear: "",                     // TODO e.g. "2018" — leave "" to hide
   gstin: "",                           // TODO optional: shown in footer, adds credibility
 

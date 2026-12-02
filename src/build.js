@@ -13,6 +13,9 @@ const OUT = path.join(__dirname, "..", "dist");
 const YEAR = new Date().getFullYear();
 const ac = `${YEAR + 1}-${String(YEAR + 2).slice(2)}`; // upcoming academic session (admissions open a year ahead)
 const pages = []; // for sitemap
+const UPDATED = new Date().toLocaleString("en-IN", { month: "long", year: "numeric" });
+const TODAY = new Date().toISOString().slice(0, 10);
+
 
 // ---------- helpers ----------
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -122,7 +125,9 @@ function reviewsSection({ soft = true, title = "What families tell us" } = {}) {
 
 // ---------- layout ----------
 const orgSchema = {
-  "@context": "https://schema.org", "@type": "EducationalOrganization", "@id": `${C.domain}/#org`, name: C.brand, url: C.domain,
+  "@context": "https://schema.org", "@type": ["EducationalOrganization", "LocalBusiness"], "@id": `${C.domain}/#org`, name: C.brand, url: C.domain,
+  logo: `${C.domain}/assets/img/logo-512.png`, image: `${C.domain}/assets/img/og-image.png`, priceRange: "Free first consultation",
+  ...(C.openingHours ? { openingHours: C.openingHours } : {}),
   description: "Edumentor is an education consultancy offering career counselling and college admission mentorship for students after Class 10 and Class 12, covering engineering, medical (MBBS, PG), management, law and design admissions in India.",
   telephone: C.phoneRaw, email: C.email, address: { "@type": "PostalAddress", streetAddress: C.address, addressLocality: C.city, addressCountry: "IN" },
   areaServed: "IN", sameAs: Object.values(C.social).filter(Boolean), ...(C.foundedYear ? { foundingDate: C.foundedYear } : {}),
@@ -174,8 +179,12 @@ function tracking() {
 
 const favicon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1d4ed8"/><path d="M54 26 32 16 10 26l22 10 22-10z M18 30v10c7 5 21 5 28 0V30" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>')}`;
 
-function page(file, { title, description, body, schema = [], lp = false, noindex = false, noPopup = false, course = "", ogType = "website" }) {
-  const fullTitle = title.includes(C.brand) ? title : `${title} | ${C.brand}`;
+function page(file, { title, description: description0, body, schema = [], lp = false, noindex = false, noPopup = false, course = "", ogType = "website" }) {
+  let description = description0;
+  // Google shows ~60 title chars and ~158 description chars: try each title variant until one fits.
+  const variants = (Array.isArray(title) ? title : [title]).map((t) => (t.includes(C.brand) ? t : `${t} | ${C.brand}`));
+  const fullTitle = variants.find((t) => t.length <= 62) || variants[variants.length - 1];
+  if (description.length > 158) description = description.slice(0, 155).replace(/[\s,;:–-]+\S*$/, "") + "…";
   const modal = `<div class="modal" id="lead-modal" role="dialog" aria-modal="true" aria-labelledby="lm-title" aria-hidden="true"><div class="modal-box">
 <button class="modal-close" aria-label="Close">${I("x")}</button>
 <div class="modal-side"><p class="hand" style="color:#fcd34d;font-size:1.5rem;margin:0">Not sure where to start?</p><h3 id="lm-title">Tell us a little about the student.</h3><p>A mentor will call, listen first, and then tell you plainly which courses and colleges are realistic.</p>
@@ -190,14 +199,14 @@ ${checks(["A shortlist that fits the marks and the budget", "Which exams and cou
 <link rel="canonical" href="${abs(file)}">
 <meta name="robots" content="${noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}">
 <meta name="theme-color" content="#0b1f3a">
-<meta property="og:type" content="${ogType}"><meta property="og:site_name" content="${esc(C.brand)}"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${abs(file)}"><meta property="og:image" content="${C.domain}/assets/og-image.png"><meta property="og:locale" content="en_IN">
+<meta property="og:type" content="${ogType}"><meta property="og:site_name" content="${esc(C.brand)}"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${abs(file)}"><meta property="og:image" content="${C.domain}/assets/img/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 ${C.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(C.googleSiteVerification)}">` : ""}
-<link rel="icon" href="${favicon}">
+<link rel="icon" href="${favicon}"><link rel="apple-touch-icon" href="assets/img/logo-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-${[orgSchema, ...schema].filter(Boolean).map(ld).join("\n")}
+${[orgSchema, { "@context": "https://schema.org", "@type": "WebPage", url: abs(file), name: fullTitle, description, dateModified: TODAY, inLanguage: "en-IN", publisher: { "@id": `${C.domain}/#org` } }, ...schema].filter(Boolean).map(ld).join("\n")}
 ${tracking()}
 <script>window.EDU=${JSON.stringify({ sheetUrl: C.sheetUrl, adsId: C.googleAdsId, adsLabel: C.googleAdsLeadLabel, thankYou: "thank-you.html", popupDelay: 15 })}</script>
 </head>
@@ -219,6 +228,7 @@ const pageHero = ({ crumbItems, eyebrow, h1, lead, icon, color, facts = [], ctas
 <div class="ph-grid"><div><span class="eyebrow gold">${eyebrow}</span><h1>${h1}</h1><p class="lead">${esc(lead)}</p>
 ${ctas ? `<div class="btn-row mt-2"><button class="btn btn-primary" data-open-lead data-course="${esc(course)}">Get free guidance</button><a class="btn btn-white" href="${tel}">${I("phone")} Talk to a mentor</a></div>` : ""}</div>
 ${icon ? `<div style="display:flex;justify-content:flex-end"><span class="ph-badge" style="background:${color}">${I(icon)}</span></div>` : "<div></div>"}</div>
+<p class="updated">Updated ${UPDATED} · Reviewed by the ${esc(C.brand)} admissions team</p>
 ${facts.length ? `<div class="facts">${facts.map(([k, v]) => `<div class="fact"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
 </div></section>`;
 
@@ -312,7 +322,7 @@ ${reviewsSection()}
 ${faqBlock(faqs, "Questions parents ask us")}
 ${ctaBand()}`;
   page("index.html", {
-    title: `${C.brand} – Career Counselling & College Admission Mentorship after 10th & 12th`,
+    title: [`${C.brand}: Admission Counselling After 10th & 12th`, `${C.brand}: College Admission Counselling`],
     description: `${C.brand} mentors students after 10th & 12th: stream selection, career guidance, JEE/NEET/CET planning and admissions to good engineering, MBBS, MD/MS & management colleges. First call free.`,
     body, schema: [faqSchema(faqs), { "@context": "https://schema.org", "@type": "WebSite", name: C.brand, url: C.domain }],
   });
@@ -346,7 +356,7 @@ function buildAfter10() {
 </div></section>
 ${collegeBand("engineering", { title: "Where PCM students can reach: top engineering colleges" })}
 ${faqBlock(faqs)}${ctaBand(COURSE_OPTIONS[12])}`;
-  page("after-10th.html", { title: "Career Options After 10th – Science (PCM, PCB, PCMB), Commerce, Arts, Diploma", description: "Confused after Class 10? Compare PCM, PCB, PCMB, Commerce, Arts, Diploma & ITI: subjects, careers, courses after 12th and top colleges. Free counselling by Edumentor.", body, schema: [faqSchema(faqs), crumbSchema([["After 10th"]], "after-10th.html")], course: COURSE_OPTIONS[12] });
+  page("after-10th.html", { title: ["Career Options After 10th: Which Stream to Choose", "Career Options After 10th"], description: "Confused after Class 10? Compare PCM, PCB, PCMB, Commerce, Arts, Diploma & ITI: subjects, careers, courses after 12th and top colleges. Free counselling by Edumentor.", body, schema: [faqSchema(faqs), crumbSchema([["After 10th"]], "after-10th.html")], course: COURSE_OPTIONS[12] });
 }
 
 // ===== AFTER 12TH =====
@@ -365,7 +375,7 @@ ${sections}
 ${daBanner()}
 ${collegeBand("medical", { title: "Top medical colleges we recommend" })}
 ${faqBlock(faqs)}${ctaBand()}`;
-  page("after-12th.html", { title: "Courses After 12th Science, Commerce & Arts – Full List with Careers & Colleges", description: "Complete list of courses after 12th: engineering, MBBS, BDS, pharmacy, BBA, B.Com, CA, law, design and more, with exams, career paths and top colleges. Free admission guidance.", body, schema: [faqSchema(faqs), crumbSchema([["After 12th"]], "after-12th.html")] });
+  page("after-12th.html", { title: ["Courses After 12th: Full List with Careers & Colleges", "Courses After 12th: Full List"], description: "Complete list of courses after 12th: engineering, MBBS, BDS, pharmacy, BBA, B.Com, CA, law, design and more, with exams, career paths and top colleges. Free admission guidance.", body, schema: [faqSchema(faqs), crumbSchema([["After 12th"]], "after-12th.html")] });
 }
 
 // ===== STREAM PAGES =====
@@ -387,7 +397,7 @@ ${daBanner(courseOption[s.slug], s.slug === "pcb")}
 ${faqBlock(s.faqs, `${s.name} – common questions`)}
 ${collegeBand(groups[groups.length - 1], { title: `More recommended colleges`, reverse: true })}
 ${ctaBand(courseOption[s.slug])}`;
-  page(`${s.slug}.html`, { title: `${s.name} Stream – Courses After 12th ${s.name}, Careers, Exams & Colleges`, description: `Complete guide to ${s.name} (${s.full}): subjects, best courses after 12th ${s.name}, entrance exams, career options and top colleges. Free counselling from ${C.brand}.`, body, schema: [faqSchema(s.faqs), crumbSchema([["After 10th", "after-10th.html"], [s.name]], `${s.slug}.html`)], course: courseOption[s.slug] });
+  page(`${s.slug}.html`, { title: [`Courses After 12th ${s.name}: Careers, Exams & Colleges`, `Courses After 12th ${s.name} & Careers`, `${s.name} Stream Guide`], description: `What to study after 12th ${s.name}: every course, entrance exam, career path and top college, explained simply for students and parents. Free counselling.`, body, schema: [faqSchema(s.faqs), crumbSchema([["After 10th", "after-10th.html"], [s.name]], `${s.slug}.html`)], course: courseOption[s.slug] });
 }
 
 // ===== COURSE PAGES =====
@@ -421,7 +431,7 @@ ${ctaBand(courseOption[c.slug] || "")}`;
   const schema = [faqSchema(c.faqs), crumbSchema([[stream.name, `${stream.slug}.html`], [c.name]], `${c.slug}.html`),
     { "@context": "https://schema.org", "@type": "Course", name: `${c.name} (${c.full})`, description: c.about[0], provider: { "@id": `${C.domain}/#org` }, educationalCredentialAwarded: c.full,
       ...(relCols.length ? { hasCourseInstance: relCols.slice(0, 3).map((x) => ({ "@type": "CourseInstance", courseMode: "onsite", location: `${x.name}, ${x.city}` })) } : {}) }];
-  page(`${c.slug}.html`, { title: `${c.name} After 12th – ${c.full}: Eligibility, Exams, Careers & Top Colleges ${YEAR}`, description: `${c.name} (${c.full}) guide: duration ${c.duration}, eligibility, entrance exams, specialisations, career scope, salary and best colleges. Free admission counselling.`, body, schema, course: courseOption[c.slug] || "" });
+  page(`${c.slug}.html`, { title: [`${c.name} Admission ${YEAR + 1}: Exams, Careers & Colleges`, `${c.name} Admission ${YEAR + 1}: Exams & Colleges`, `${c.name} Admission ${YEAR + 1}`, `${c.name} Course Guide`], description: `${c.name} (${c.full}) after 12th: eligibility, entrance exams, careers, salary and the best colleges for ${ac}. Free admission guidance for students and parents.`, body, schema, course: courseOption[c.slug] || "" });
 }
 
 // ===== ENGINEERING BRANCH PAGES =====
@@ -448,7 +458,7 @@ ${daBanner(COURSE_OPTIONS[0])}
 ${faqBlock(faqs)}
 ${collegeBand("engineering", { title: "More recommended engineering colleges", reverse: true })}
 ${ctaBand(COURSE_OPTIONS[0])}`;
-  page(`engineering-${b.slug}.html`, { title: `B.Tech ${b.name} (${b.short}) – Subjects, Scope, Salary & Top Colleges`, description: `Everything about ${b.name} (${b.short}) engineering: subjects, career paths, recruiters, future scope and the best colleges. Free admission counselling by ${C.brand}.`, body, schema: [faqSchema(faqs), crumbSchema([["PCM", "pcm.html"], ["Engineering", "engineering.html"], [b.short]], `engineering-${b.slug}.html`)], course: COURSE_OPTIONS[0] });
+  page(`engineering-${b.slug}.html`, { title: [`B.Tech ${b.short}: Subjects, Scope, Salary & Colleges`, `B.Tech ${b.short}: Scope, Salary & Colleges`, `B.Tech ${b.short} Guide`], description: `Everything about ${b.name} (${b.short}) engineering: subjects, career paths, recruiters, future scope and the best colleges. Free admission counselling by ${C.brand}.`, body, schema: [faqSchema(faqs), crumbSchema([["PCM", "pcm.html"], ["Engineering", "engineering.html"], [b.short]], `engineering-${b.slug}.html`)], course: COURSE_OPTIONS[0] });
 }
 
 // ===== COLLEGE PAGES =====
@@ -485,7 +495,7 @@ ${faqBlock(faqs, `${c.short} – FAQs`)}
 ${ctaBand(course)}`;
   const schema = [faqSchema(faqs), crumbSchema([["Colleges", "colleges.html"], [c.short]], `college-${c.slug}.html`),
     { "@context": "https://schema.org", "@type": "CollegeOrUniversity", name: c.name, alternateName: c.short, url: c.site, foundingDate: c.est.slice(0, 4), address: { "@type": "PostalAddress", addressLocality: c.city, addressRegion: c.state, addressCountry: "IN" } }];
-  page(`college-${c.slug}.html`, { title: `${c.name} (${c.short}) ${c.city} – Admission ${ac}, Courses, Exams & Fees Guidance`, description: `${c.name}, ${c.city}: courses, admission routes (${c.exams.map((e) => exams[e].name).join(", ")}), approvals and highlights. Get the latest fees & admission help from ${C.brand}.`, body, schema, course });
+  page(`college-${c.slug}.html`, { title: [`${c.short} ${c.city.replace(/\s*\(.*\)/, "").split(",").pop().trim()} Admission ${ac}: Courses & Fees`, `${c.short} ${c.city.replace(/\s*\(.*\)/, "").split(",").pop().trim()} Admission ${ac}`, `${c.short} Admission ${ac}`], description: `${c.name}, ${c.city}: courses, admission routes (${c.exams.map((e) => exams[e].name).join(", ")}), approvals and highlights. Get the latest fees & admission help from ${C.brand}.`, body, schema, course });
 }
 
 function buildCollegesIndex() {
@@ -493,7 +503,7 @@ function buildCollegesIndex() {
 ${["engineering", "medical", "management"].map((g, i) => `<section class="section ${i % 2 ? "soft" : ""}" id="${g}"><div class="container"><div class="section-head"><span class="eyebrow">${I(g === "medical" ? "stethoscope" : g === "engineering" ? "cpu" : "briefcase")} ${groupLabel[g]}</span><h2>Top ${groupLabel[g]} Colleges</h2></div>
 <div class="grid g3" style="justify-items:stretch">${byGroup(g).map((c) => collegeCard(c).replace('class="ccard"', 'class="ccard" style="width:auto"')).join("")}</div></div></section>`).join("")}
 ${daBanner()}${ctaBand()}`;
-  page("colleges.html", { title: "Top Engineering, Medical (MBBS) & Management Colleges in India – Admission Guidance", description: "Explore top engineering, medical and management colleges recommended by Edumentor: courses, admission routes, entrance exams and highlights. Free admission counselling.", body, schema: [crumbSchema([["Colleges"]], "colleges.html"), { "@context": "https://schema.org", "@type": "ItemList", itemListElement: colleges.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`college-${c.slug}.html`), name: c.name })) }] });
+  page("colleges.html", { title: ["Top Engineering, MBBS & Management Colleges", "Top Colleges for Admission"], description: "Explore top engineering, medical and management colleges recommended by Edumentor: courses, admission routes, entrance exams and highlights. Free admission counselling.", body, schema: [crumbSchema([["Colleges"]], "colleges.html"), { "@context": "https://schema.org", "@type": "ItemList", itemListElement: colleges.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`college-${c.slug}.html`), name: c.name })) }] });
 }
 
 // ===== EXAM PAGES =====
@@ -519,7 +529,7 @@ ${accepts.length ? `<h2>Recommended colleges accepting ${esc(e.name)}</h2><div c
 </div><aside class="aside-sticky"><div class="lead-card">${leadForm("aside-form", { title: `${e.name} counselling help`, sub: "Score-wise college list & counselling strategy. Free.", course })}</div></aside></div></section>
 ${daBanner(course, medical)}
 ${faqBlock(faqs)}${ctaBand(course)}`;
-  page(`exam-${slug}.html`, { title: `${e.name} ${YEAR + 1} – Eligibility, Exam Pattern, Dates & Colleges Accepting ${e.name}`, description: `${e.full} (${e.name}): conducting body, eligibility, pattern, usual dates, courses and colleges accepting ${e.name}. Free counselling for admissions.`, body, schema: [faqSchema(faqs), crumbSchema([["Exams", "exams.html"], [e.name]], `exam-${slug}.html`)], course });
+  page(`exam-${slug}.html`, { title: [`${e.name} ${YEAR + 1}: Eligibility, Pattern, Dates & Colleges`, `${e.name} ${YEAR + 1}: Eligibility, Pattern & Colleges`, `${e.name} ${YEAR + 1}: Eligibility & Colleges`, `${e.name} ${YEAR + 1} Guide`], description: `${e.full} (${e.name}): conducting body, eligibility, pattern, usual dates, courses and colleges accepting ${e.name}. Free counselling for admissions.`, body, schema: [faqSchema(faqs), crumbSchema([["Exams", "exams.html"], [e.name]], `exam-${slug}.html`)], course });
 }
 
 function buildExamsIndex() {
@@ -533,7 +543,7 @@ function buildExamsIndex() {
 ${cats.map(([t, list], i) => `<section class="section ${i % 2 ? "soft" : ""}"><div class="container"><div class="section-head"><h2>${esc(t)} entrance exams</h2></div>
 <div class="table-wrap"><table><thead><tr><th>Exam</th><th>Conducted by</th><th>For</th><th>Usually held</th></tr></thead><tbody>${list.map((k) => `<tr><td><a href="exam-${k}.html"><b>${esc(exams[k].name)}</b></a></td><td>${esc(exams[k].body)}</td><td>${esc(exams[k].forCourses)}</td><td>${esc(exams[k].when)}</td></tr>`).join("")}</tbody></table></div></div></section>`).join("")}
 ${daBanner()}${ctaBand()}`;
-  page("exams.html", { title: `Entrance Exams After 12th ${YEAR + 1} – JEE, NEET, CET, COMEDK, CUET, CLAT & More`, description: "Complete list of entrance exams after 12th for engineering, medical, management, law, design and defence: conducting body, eligibility, dates and colleges.", body, schema: [crumbSchema([["Exams"]], "exams.html")] });
+  page("exams.html", { title: [`Entrance Exams After 12th ${YEAR + 1}: JEE, NEET, CET & More`, `Entrance Exams After 12th ${YEAR + 1}`], description: "Complete list of entrance exams after 12th for engineering, medical, management, law, design and defence: conducting body, eligibility, dates and colleges.", body, schema: [crumbSchema([["Exams"]], "exams.html")] });
 }
 
 // ===== ABOUT / CONTACT / LEGAL / THANK YOU / 404 =====
@@ -663,6 +673,9 @@ const prio = (f) => (f === "index.html" ? "1.0" : /^(after-|pcm|pcb|pcmb|commerc
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p !== "404.html").map((p) => `<url><loc>${abs(p)}</loc><lastmod>${today}</lastmod><priority>${prio(p)}</priority></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /thank-you\nDisallow: /admission-\n\n# AI search crawlers are welcome\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${C.domain}/sitemap.xml\n`);
 fs.writeFileSync(path.join(OUT, "llms.txt"), `# ${C.brand}\n\n> ${C.brand} is an Indian education consultancy that mentors students after Class 10 and Class 12. It offers career counselling, stream and course selection, entrance exam and counselling planning, college shortlisting, and admission guidance (including management quota and direct admission where legitimately available) for engineering, medical (MBBS, BDS, MD/MS), management, law and design. Contact: ${C.phone}, ${C.email}, ${C.address}.\n\n## Guides\n- [Career options after 10th](${abs("after-10th.html")})\n- [Courses after 12th](${abs("after-12th.html")})\n${Object.values(streams).map((s) => `- [${s.name} stream guide](${abs(s.slug + ".html")})`).join("\n")}\n\n## Courses\n${Object.values(courses).map((c) => `- [${c.name} (${c.full})](${abs(c.slug + ".html")}): ${c.duration}`).join("\n")}\n\n## Engineering branches\n${Object.values(branches).map((b) => `- [${b.name}](${abs("engineering-" + b.slug + ".html")})`).join("\n")}\n\n## Entrance exams\n${Object.entries(exams).map(([k, e]) => `- [${e.name}](${abs("exam-" + k + ".html")}): ${e.forCourses}`).join("\n")}\n\n## Colleges\n${colleges.map((c) => `- [${c.name}, ${c.city}](${abs("college-" + c.slug + ".html")})`).join("\n")}\n`);
+
+// IndexNow (Bing, which also feeds ChatGPT search): key file must be served at /<key>.txt
+if (C.indexNowKey) fs.writeFileSync(path.join(OUT, `${C.indexNowKey}.txt`), C.indexNowKey);
 
 // Cloudflare Pages reads security/caching headers from dist/_headers (Netlify uses netlify.toml)
 fs.writeFileSync(path.join(OUT, "_headers"), `/*\n  X-Frame-Options: SAMEORIGIN\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/assets/*\n  Cache-Control: public, max-age=604800\n`);
