@@ -42,7 +42,7 @@ const courseOption = {
 };
 
 // ---------- components ----------
-function leadForm(id, { title = "Get Free Counselling", sub = "Talk to an admission mentor. We usually call back within a few working hours.", course = "", cta = "Book My Free Session" } = {}) {
+function leadForm(id, { title = "Talk to a mentor", sub = "Leave your number and we'll call you back on the next working day at the latest. The first call is free.", course = "", cta = "Request a call back" } = {}) {
   const opts = COURSE_OPTIONS.map((o) => `<option${o === course ? " selected" : ""}>${esc(o)}</option>`).join("");
   return `<div class="lead-wrap">
   <form class="lead-form form-grid" id="${id}" novalidate>
@@ -59,9 +59,9 @@ function leadForm(id, { title = "Get Free Counselling", sub = "Talk to an admiss
     </div>
     <label class="consent"><input type="checkbox" name="consent" checked required><span>I agree to be contacted by ${esc(C.brand)} by call, SMS, WhatsApp or email about admissions, and I accept the <a href="privacy-policy.html">Privacy Policy</a>.</span></label>
     <button class="btn btn-primary" type="submit">${esc(cta)} ${I("arrow")}</button>
-    <div class="form-note">${I("lock")} Your details are safe. We never sell your data.</div>
+    <div class="form-note">${I("lock")} We only use your number to call you about admissions.</div>
   </form>
-  <div class="form-success" role="status"><div class="ok">${I("check")}</div><h3>Thank you!</h3><p>Our admission mentor will call you shortly. For faster help, WhatsApp us now.</p><a class="btn btn-wa" href="${wa()}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp us</a></div>
+  <div class="form-success" role="status"><div class="ok">${I("check")}</div><h3>Got it, thank you.</h3><p>A mentor will call you soon. If it's urgent, message us on WhatsApp.</p><a class="btn btn-wa" href="${wa()}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp us</a></div>
 </div>`;
 }
 
@@ -89,15 +89,15 @@ const faqBlock = (faqs, heading = "Frequently Asked Questions") => !faqs || !faq
 const faqSchema = (faqs) => faqs && faqs.length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) } : null;
 
 const daBanner = (course = "", medical = false) => `<section class="section" style="padding:48px 0"><div class="container"><div class="da-banner">
-<div><span class="eyebrow gold">${I("target")} Low rank or score?</span><h2>Didn't get the rank you hoped for? You still have good options.</h2>
+<div><p class="hand" style="color:#fcd34d;margin:0 0 4px">Rank lower than you hoped?</p><h2>It happens to lots of students every year. It usually means a different route, not the end of the road.</h2>
 <p>${medical
-  ? "Many families don't know every legitimate route: All-India and state counselling rounds, deemed university seats, and management and NRI quota seats, all of which need a NEET qualifying score. Our mentors map the best realistic options for your score and budget."
-  : "Besides JEE and state CETs, reputed colleges admit students through COMEDK, university entrance tests and management quota or direct admission seats. Our mentors show you every legitimate option, with transparent fees paid directly to the college."}</p></div>
-<div class="btn-row"><button class="btn btn-primary" data-open-lead data-course="${esc(course)}">Explore my options</button><a class="btn btn-white" href="${tel}">${I("phone")} Call now</a></div></div></div></section>`;
+  ? "Most families only hear about the first counselling round. There are more: All-India and state rounds, deemed university seats, management and NRI quota. Every one of them needs a NEET qualifying score. Tell us your score and budget, and we'll show you where you actually stand."
+  : "JEE and the state CET aren't the only doors. Good colleges also admit through COMEDK, their own entrance tests and management quota seats. We'll lay out the options that are open to you, what each one costs, and which ones are worth it."}</p></div>
+<div class="btn-row"><button class="btn btn-primary" data-open-lead data-course="${esc(course)}">Check my options</button><a class="btn btn-white" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div></div></div></section>`;
 
 const ctaBand = (course = "") => `<section class="section" style="padding-top:24px"><div class="container"><div class="cta-band">
-<div><h2>Confused about the right course or college?</h2><p>Book a free 1-on-1 session with an Edumentor admission mentor. Parents are welcome.</p></div>
-<div class="btn-row"><button class="btn btn-blue" data-open-lead data-course="${esc(course)}">Book free counselling</button><a class="btn btn-white" href="${wa()}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp</a></div></div></div></section>`;
+<div><h2>Still thinking it over?</h2><p>That's normal. Call us, ask whatever is on your mind, and decide later. No pressure.</p></div>
+<div class="btn-row"><button class="btn btn-blue" data-open-lead data-course="${esc(course)}">Request a call back</button><a class="btn btn-white" href="${wa()}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp</a></div></div></div></section>`;
 
 const examChips = (list) => `<div class="exam-list">${list.filter((e) => exams[e]).map((e) => `<a class="exam-chip" href="exam-${e}.html"><span class="ic-tile sm">${I("file")}</span><span><b>${esc(exams[e].name)}</b><small>${esc(exams[e].forCourses)}</small></span></a>`).join("")}</div>`;
 
@@ -164,10 +164,10 @@ function page(file, { title, description, body, schema = [], lp = false, noindex
   const fullTitle = title.includes(C.brand) ? title : `${title} | ${C.brand}`;
   const modal = `<div class="modal" id="lead-modal" role="dialog" aria-modal="true" aria-labelledby="lm-title" aria-hidden="true"><div class="modal-box">
 <button class="modal-close" aria-label="Close">${I("x")}</button>
-<div class="modal-side"><span class="eyebrow gold">Admissions ${ac}</span><h3 id="lm-title">Get a free admission strategy for your child</h3><p>One call with an Edumentor mentor can save a year of confusion.</p>
-${checks(["Personal course & college shortlist", "Entrance exam & counselling roadmap", "Management quota & direct admission guidance", "Transparent fees, paid directly to the college"])}
+<div class="modal-side"><p class="hand" style="color:#fcd34d;font-size:1.5rem;margin:0">Not sure where to start?</p><h3 id="lm-title">Tell us a little about the student.</h3><p>A mentor will call, listen first, and then tell you plainly which courses and colleges are realistic.</p>
+${checks(["A shortlist that fits the marks and the budget", "Which exams and counselling rounds matter", "How management quota works, legally", "Fees paid to the college, never to us"])}
 <p class="mt-2" style="font-size:.9rem">Prefer to talk now? <a style="color:#fbbf24;font-weight:700" href="${tel}">${esc(C.phone)}</a></p></div>
-<div class="modal-main">${leadForm("popup-form", { title: "Book Free Counselling", sub: "Takes 20 seconds. No spam, ever.", course })}</div></div></div>`;
+<div class="modal-main">${leadForm("popup-form", { title: "Request a call back", sub: "Four quick fields. We don't send promotional messages.", course })}</div></div></div>`;
   const html = `<!doctype html>
 <html lang="en-IN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -181,7 +181,7 @@ ${checks(["Personal course & college shortlist", "Entrance exam & counselling ro
 ${C.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(C.googleSiteVerification)}">` : ""}
 <link rel="icon" href="${favicon}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 ${[orgSchema, ...schema].filter(Boolean).map(ld).join("\n")}
 ${tracking()}
@@ -210,86 +210,83 @@ ${facts.length ? `<div class="facts">${facts.map(([k, v]) => `<div class="fact">
 
 // ===== HOME =====
 function buildHome() {
-  const streamCards = after10.map((s) => `<a class="card stream-card" style="--c:${s.color}" href="${s.link}"><span class="ic-tile" style="background:${s.color}">${I(s.icon)}</span><h3>${esc(s.name)}</h3><p>${esc(s.line)}</p><span class="more">Explore careers ${I("arrow")}</span></a>`).join("");
   const stages = [
-    ["after-10th.html", "compass", "#2563eb", "I've finished Class 10", "Choose the right stream: PCM, PCB, PCMB, Commerce, Arts or Diploma."],
-    ["after-12th.html", "cap", "#7c3aed", "I'm in / after Class 12", "Find the right course, entrance exams and colleges for your stream."],
-    ["md-ms.html", "stethoscope", "#059669", "I've completed MBBS", "NEET-PG counselling & MD / MS admission guidance."],
-    ["mba.html", "briefcase", "#d97706", "I'm a graduate", "MBA / PGDM admissions in reputed B-schools."],
-  ].map(([h, ic, col, t, d]) => `<a class="card" href="${h}"><span class="ic-tile sm" style="background:${col}">${I(ic)}</span><h3>${t}</h3><p>${d}</p><span class="more">Start here ${I("arrow")}</span></a>`).join("");
-  const process = [
-    ["users", "Understand the student", "We talk with the student and parents about interests, marks, budget and goals."],
-    ["compass", "Career & course mapping", "We map suitable streams, courses and career paths in simple language."],
-    ["file", "Exam & counselling plan", "Which entrance exams to take, and how to approach every counselling round."],
-    ["building", "College shortlist", "A realistic list of reputed colleges for your score, location and budget."],
-    ["checkc", "Admission & settlement", "Hand-holding through applications, documents, quotas and settling into college."],
-  ].map(([ic, t, d], i) => `<div class="card"><span class="num">STEP ${i + 1}</span><span class="ic-tile sm mt-1" style="background:var(--brand)">${I(ic)}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
-  const popular = ["engineering", "mbbs", "md-ms", "bds", "bba", "mba", "law", "design"].map((k) => courses[k]).map((c) => `<a class="card" href="${c.slug}.html"><span class="ic-tile sm" style="background:${c.color}">${I(c.icon)}</span><h3>${esc(c.name)}</h3><p>${esc(c.full)} · ${esc(c.duration)}</p><span class="more">Read the guide ${I("arrow")}</span></a>`).join("");
-  const promises = [
-    ["shield", "No fake promises", "We never 'guarantee' seats. We give honest, realistic options."],
-    ["rupee", "Transparent fees", "College fees are paid directly to the college against an official receipt."],
-    ["users", "Parents in the loop", "Every decision is explained to parents in simple words."],
-    ["compass", "Student-first advice", "We recommend what fits the student, not what pays us most."],
-    ["file", "Verified information", "We check course, exam and college information against official sources."],
-    ["heart", "Support till settlement", "From shortlisting to hostel and joining, we stay with you."],
-  ].map(([ic, t, d]) => `<div class="promise"><span class="ic-tile sm" style="background:rgba(255,255,255,.12)">${I(ic)}</span><div><h3>${t}</h3><p style="color:#b9c7de;margin:0">${d}</p></div></div>`).join("");
+    ["after-10th.html", "Just finished Class 10", "Which stream: PCM, PCB, Commerce, Arts or a diploma?"],
+    ["after-12th.html", "In Class 12 or just done", "Which course, which exams, which college?"],
+    ["md-ms.html", "Finished MBBS", "NEET-PG counselling and MD / MS seats"],
+    ["mba.html", "A graduate", "MBA / PGDM in a good B-school"],
+  ].map(([h, t, d]) => `<a class="path" href="${h}"><span><b>${t}</b><small>${d}</small></span>${I("arrow")}</a>`).join("");
+  const streamCards = after10.map((s) => `<a class="scard" style="--c:${s.color}" href="${s.link}"><span class="scode">${esc(s.slug === "arts" ? "Arts" : s.slug === "commerce" ? "Com" : s.slug.toUpperCase())}</span><h3>${esc(s.name)}</h3><p>${esc(s.line)}</p></a>`).join("");
+  const steps = [
+    ["A call, not a sales pitch", "We listen first: what the student enjoys, the marks, the worries, the budget. Parents are welcome on the call, and usually have the best questions."],
+    ["An honest picture", "We tell you which colleges are realistic, which are a stretch, and which aren't worth the fees. Even when that isn't what you hoped to hear."],
+    ["A plan for exams and counselling", "Which entrance exams to write, which counselling rounds matter, which documents to keep ready, and the dates you can't miss."],
+    ["Forms, quotas and fees", "We help with applications, choice filling and management quota paperwork. College fees go straight to the college, against an official receipt."],
+    ["Until joining day", "Hostel, documents, the first-week questions. We stay a phone call away until the student has settled in."],
+  ].map(([t, d], i) => `<li><span class="tl-n">${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join("");
+  const wont = [
+    ["Promise a \"guaranteed seat\"", "Nobody honest can. Admissions depend on eligibility, rules and seat availability."],
+    ["Ask you to pay college fees to us", "Fees are paid to the college, and you get the college's receipt."],
+    ["Push a college because it suits us", "If a cheaper or closer college fits better, we'll say so."],
+    ["Suggest MBBS without NEET", "Every MBBS and BDS seat in India needs a NEET qualifying score. Anyone saying otherwise is not being straight with you."],
+    ["Pass your number around", "Your details stay with us and are used only to help you with admissions."],
+  ].map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join("");
+  const popular = [["engineering", "Students who like maths, machines or coding"], ["mbbs", "Students set on becoming doctors, ready for long study years"], ["bds", "A respected medical career with your own clinic in reach"], ["md-ms", "MBBS graduates choosing a specialisation"], ["bba", "Future managers, marketers and business owners"], ["bcom", "Accounts, finance, and students doing CA alongside"], ["mba", "Graduates moving into management roles"], ["law", "Readers, debaters and future advocates"], ["design", "Creative students: UX, fashion, product design"]]
+    .map(([k, who]) => { const c = courses[k]; return `<a class="crow" href="${c.slug}.html"><b>${esc(c.name)}</b><span>${esc(who)}</span><span class="dur">${esc(c.duration.split("(")[0].trim())}</span>${I("arrow")}</a>`; }).join("");
   const faqs = [
-    ["What does Edumentor do?", "Edumentor is an education consultancy that mentors students after Class 10 and Class 12. We help with stream selection, career guidance, entrance exam planning, college shortlisting, counselling rounds and admission, including management quota and direct admission options where they are legitimately available."],
-    ["Is the first counselling session free?", "Yes. The first session with an Edumentor mentor is free for students and parents."],
-    ["Do you help with management quota admissions?", "Yes. We explain how management, NRI and institutional quota seats work in private colleges and guide families through the legitimate process. For medical courses, a NEET qualifying score is mandatory for every seat."],
-    ["Which courses do you guide for?", "Engineering, MBBS, BDS, AYUSH, PG medical (MD/MS), nursing, pharmacy, allied health, BBA, B.Com, MBA, law, design, architecture and more."],
-    ["Can you help if my rank or score is low?", "Yes. A low rank does not mean the end. We show realistic options through other entrance exams, counselling rounds, private and deemed universities, and management quota seats."],
+    ["My child got a low rank. Is a good college still possible?", "Often, yes. Besides the main counselling round there are other entrance exams, later rounds, private and deemed universities, and management quota seats. We look at the actual score and budget and tell you honestly what's realistic."],
+    ["Is management quota admission legal?", "Yes. Private colleges have management and NRI quota seats under state and regulatory rules. For MBBS, BDS and MD/MS these seats are still filled only through official counselling, and need a NEET qualifying score. We'll explain how it works for the college you have in mind."],
+    ["Do we have to pay for the first session?", "No. The first counselling call is free, for both students and parents."],
+    ["Do we pay the college fees to Edumentor?", "No. College fees are always paid directly to the college, and you get the college's official receipt."],
+    ["Which courses do you help with?", "Engineering, MBBS, BDS, AYUSH, PG medical (MD/MS), nursing, pharmacy, allied health, BBA, B.Com, MBA, law, design and architecture, plus stream selection after Class 10."],
+    ["We're not in the same city. Can you still help?", "Yes. Most of our counselling happens over phone, WhatsApp and video calls."],
   ];
+  const photo = C.photos && C.photos.hero;
   const body = `
 <section class="hero"><div class="container hero-grid">
-<div><span class="eyebrow">${I("award")} Admissions ${ac} · Free counselling</span>
-<h1>We mentor students into <span class="hl">the right college</span>, the right way.</h1>
-<p class="lead">Confused after 10th or 12th? Edumentor gives students and parents one-on-one mentorship on careers, courses, entrance exams and admissions to reputed engineering, medical and management colleges, including management quota and direct admission guidance.</p>
-<div class="btn-row"><button class="btn btn-primary" data-open-lead>Book free counselling ${I("arrow")}</button><a class="btn btn-ghost" href="after-12th.html">Explore careers</a></div>
-<div class="trust-row"><span>${I("checkc")} One-to-one mentor</span><span>${I("checkc")} Parents welcome</span><span>${I("checkc")} Transparent process</span><span>${I("checkc")} Pan-India colleges</span></div>
+<div><p class="kicker">Admissions ${ac} · The first call is free</p>
+<h1>Choosing a college is a big decision. <span class="hl">You don't have to make it alone.</span></h1>
+<p class="lead">Edumentor's mentors sit with students and parents, look honestly at the marks, the ranks and the budget, and help you choose a course and a college that actually fits. Engineering, medical, management, law, design: after Class 10 or after Class 12.</p>
+<div class="btn-row"><button class="btn btn-primary" data-open-lead>Request a call back</button><a class="btn btn-ghost" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div>
 </div>
-<div class="hv"><div class="hv-card">
-<div class="hv-row"><span class="ic-tile sm" style="background:#2563eb">${I("compass")}</span><div><b>Class 10 → Choose stream</b><small>PCM · PCB · PCMB · Commerce · Arts</small></div></div>
-<div class="hv-row"><span class="ic-tile sm" style="background:#7c3aed">${I("file")}</span><div><b>Class 12 → Entrance exams</b><small>JEE · NEET · CET · COMEDK · CUET · CLAT</small></div></div>
-<div class="hv-row"><span class="ic-tile sm" style="background:#059669">${I("building")}</span><div><b>Right college shortlist</b><small>Merit, counselling & management routes</small></div></div>
-<div class="hv-row"><span class="ic-tile sm" style="background:#f59e0b">${I("cap")}</span><div><b>Admission & settlement</b><small>Documents, fees, hostel, joining</small></div></div>
-</div><div class="hv-float hv-f1">${I("checkc")} Free 1-on-1 session</div><div class="hv-float hv-f2">${I("shield")} No hidden charges</div></div>
+${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="Edumentor mentors with a student" width="560" height="640"></figure>` : `<div class="note-card" aria-label="What to keep ready for the first call">
+<p class="hand big">Before our first call, keep these handy:</p>
+<ul class="ticks"><li>Class 10 / 12 marks (expected marks are fine)</li><li>Entrance scores: JEE, NEET, CET, COMEDK…</li><li>A rough yearly budget</li><li>Cities you're okay with</li><li>2–3 courses the student is curious about</li></ul>
+<p class="hand">Don't have all of it? Call anyway. We'll figure it out together.</p></div>`}
 </div></section>
 
-<section class="section"><div class="container"><div class="section-head center"><span class="eyebrow">${I("compass")} Start your journey</span><h2>Where are you right now?</h2><p class="lead">Pick your stage. We'll show you every option in simple, clear words.</p></div>
-<div class="grid g4">${stages}</div></div></section>
+<section class="section tight"><div class="container"><h2 class="h-sm">Where are you right now?</h2><div class="paths">${stages}</div></div></section>
 
-${collegeBand("engineering", { title: "Top Engineering Colleges We Recommend" })}
+<section class="section soft"><div class="container split">
+<div class="split-l"><h2>What happens after you call us</h2><p class="lead">No forms to fill first. No pressure to sign up. Here's how it usually goes.</p><p class="hand mt-2">Parents: you're welcome on every call.</p></div>
+<ol class="timeline">${steps}</ol></div></section>
 
-<section class="section soft"><div class="container"><div class="section-head"><span class="eyebrow">${I("atom")} Streams after Class 10</span><h2>Choose the stream that fits your child</h2><p class="lead">Each stream leads to different careers. Tap a stream to see its courses, exams, career paths and top colleges.</p></div>
-<div class="grid g3">${streamCards}<a class="card" href="after-10th.html"><span class="ic-tile" style="background:#475569">${I("wrench")}</span><h3>Diploma, ITI &amp; more</h3><p>Polytechnic, ITI and skill-based options for students who prefer practical learning.</p><span class="more">See all options ${I("arrow")}</span></a></div></div></section>
+${collegeBand("engineering", { title: "Engineering colleges we often recommend" })}
 
-<section class="section"><div class="container"><div class="section-head center"><span class="eyebrow">${I("users")} How mentorship works</span><h2>Our 5-step admission mentorship</h2><p class="lead">A clear, step-by-step process that parents can trust and students can follow.</p></div>
-<div class="process">${process}</div></div></section>
+<section class="section"><div class="container"><div class="section-head"><h2>Which stream after Class 10?</h2><p class="lead">The stream decides which doors stay open after Class 12. Here's what each one leads to.</p></div>
+<div class="scards">${streamCards}<a class="scard" style="--c:#475569" href="after-10th.html"><span class="scode">Dip</span><h3>Diploma, ITI &amp; skills</h3><p>Hands-on routes that lead to jobs early, or to B.Tech through lateral entry.</p></a></div></div></section>
 
-${collegeBand("medical", { title: "Top Medical Colleges for MBBS & MD/MS", reverse: true })}
+<section class="section soft"><div class="container split">
+<div class="split-l"><h2>Things we won't do</h2><p class="lead">Admissions involve a lot of money and a lot of emotion. You should know exactly where we stand.</p></div>
+<div><ul class="wont">${wont}</ul>
+<div class="team-note"><p>${esc(C.teamNote)}</p><p class="hand sign">${esc(C.teamSignoff)}</p></div></div></div></section>
 
-<section class="section"><div class="container"><div class="section-head"><span class="eyebrow">${I("cap")} Popular courses</span><h2>Most-searched courses by students &amp; parents</h2></div>
-<div class="grid g4">${popular}</div><p class="center mt-2"><a class="btn btn-ghost" href="after-12th.html">See all courses after 12th</a></p></div></section>
+<section class="section"><div class="container"><div class="section-head"><h2>Courses parents ask us about most</h2></div>
+<div class="crows">${popular}</div><p class="mt-2"><a href="after-12th.html">See every course after 12th →</a></p></div></section>
 
 ${daBanner()}
+${collegeBand("medical", { title: "Medical colleges for MBBS and MD / MS", reverse: true })}
 
-<section class="section navy"><div class="container"><div class="section-head"><span class="eyebrow gold">${I("shield")} Why families trust Edumentor</span><h2>Honest guidance. Clear process. Real colleges.</h2><p class="lead" style="color:#b9c7de">Admissions are a big financial and emotional decision. We earn trust by being transparent at every step.</p></div>
-${C.stats.length ? `<div class="stats" style="margin-bottom:36px">${C.stats.map((s) => `<div class="stat"><b>${esc(s.value)}</b>${esc(s.label)}</div>`).join("")}</div>` : ""}
-<div class="grid g3">${promises}</div></div></section>
-
-${C.testimonials.length ? `<section class="section"><div class="container"><div class="section-head center"><span class="eyebrow">${I("heart")} Families we've helped</span><h2>What students &amp; parents say</h2></div><div class="grid g3">${C.testimonials.map((t) => `<div class="card tcard"><blockquote>“${esc(t.text)}”</blockquote><cite>${esc(t.name)}</cite><br><small>${esc(t.course)}</small></div>`).join("")}</div></div></section>` : ""}
-
-<section class="section soft"><div class="container"><div class="section-head"><span class="eyebrow">${I("file")} Entrance exams</span><h2>Key entrance exams after 12th</h2><p class="lead">Know which exams open which doors. Tap an exam for eligibility, pattern and accepting colleges.</p></div>
+<section class="section"><div class="container"><div class="section-head"><h2>The exams that matter after 12th</h2><p class="lead">Each exam opens a different set of colleges. Tap one to see who can write it, when, and which colleges accept it.</p></div>
 ${examChips(["jee-main", "neet-ug", "kcet", "comedk", "mht-cet", "bitsat", "cuet", "clat", "neet-pg", "cat", "nata", "ipmat"])}
-<p class="mt-2"><a class="btn btn-ghost" href="exams.html">All entrance exams</a></p></div></section>
+<p class="mt-2"><a href="exams.html">All entrance exams →</a></p></div></section>
 
-${collegeBand("management", { title: "Top Management, Commerce & Law Universities" })}
-${faqBlock(faqs)}
+${C.testimonials.length ? `<section class="section soft"><div class="container"><div class="section-head"><h2>From families we've worked with</h2></div><div class="grid g3">${C.testimonials.map((t) => `<div class="card tcard"><blockquote>“${esc(t.text)}”</blockquote><cite>${esc(t.name)}</cite><br><small>${esc(t.course)}</small></div>`).join("")}</div></div></section>` : ""}
+${faqBlock(faqs, "Questions parents ask us")}
 ${ctaBand()}`;
   page("index.html", {
     title: `${C.brand} – Career Counselling & College Admission Mentorship after 10th & 12th`,
-    description: `${C.brand} mentors students after 10th & 12th: stream selection, career guidance, JEE/NEET/CET planning and admissions to top engineering, MBBS, MD/MS & management colleges. Free counselling.`,
+    description: `${C.brand} mentors students after 10th & 12th: stream selection, career guidance, JEE/NEET/CET planning and admissions to good engineering, MBBS, MD/MS & management colleges. First call free.`,
     body, schema: [faqSchema(faqs), { "@context": "https://schema.org", "@type": "WebSite", name: C.brand, url: C.domain }],
   });
 }
@@ -566,7 +563,7 @@ ${checks(points)}
 <div class="lead-card">${leadForm("lp-form", { title: "Get Free Admission Guidance", sub: "A mentor will call you within a few working hours.", course, cta: "Get My College Options" })}</div>
 </div></section>
 ${collegeBand(group, { title: "Colleges our mentors guide students into" })}
-<section class="section"><div class="container"><div class="section-head center"><h2>How Edumentor helps</h2></div><div class="process">${["Free call with a mentor", "Profile & score analysis", "Realistic college shortlist", "Counselling / admission process", "Joining & settlement"].map((t, i) => `<div class="card"><span class="num">STEP ${i + 1}</span><h3 class="mt-1">${t}</h3></div>`).join("")}</div>
+<section class="section"><div class="container"><div class="section-head center"><h2>How Edumentor helps</h2></div><div class="process">${["A free call with a mentor", "We look at marks, scores and budget", "You get a realistic shortlist", "We help with counselling and forms", "We stay with you until joining day"].map((t, i) => `<div class="card"><span class="num">${i + 1}</span><h3 class="mt-1">${t}</h3></div>`).join("")}</div>
 <div class="note mt-2">${I("shield")}<span>${medical ? "All MBBS/BDS/MD/MS seats in India, including management and NRI quota, require NEET qualification and are allotted through official counselling. We do not sell seats; we guide you through the legitimate process." : "We do not promise guaranteed seats. Admissions follow each college's eligibility and regulatory norms. Fees are paid directly to the college."}</span></div></div></section>
 ${faqBlock(faqs)}`;
   page(file, { title: h1.replace(/<[^>]+>/g, ""), description: lead, body, lp: true, noindex: true, noPopup: true, course, schema: [faqSchema(faqs)] });
@@ -575,7 +572,7 @@ ${faqBlock(faqs)}`;
 // ---------- run ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
-for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, "assets", f));
+fs.cpSync(path.join(__dirname, "assets"), path.join(OUT, "assets"), { recursive: true }); // includes assets/img photos
 
 buildHome(); buildAfter10(); buildAfter12();
 Object.values(streams).forEach(buildStream);

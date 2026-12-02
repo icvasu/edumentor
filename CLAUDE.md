@@ -14,3 +14,10 @@ Static site generator with zero dependencies. `node src/build.js` builds `dist/`
 - College facts must be verifiable on the official site. Keep the disclaimer.
 - Plain, short sentences for parents. Form labels stay visible and tap targets stay at least 44px.
 - Admissions session label = next academic year (`ac` in build.js).
+
+## Voice and look (keep it human, not template-like)
+- Write as a mentor talking to a parent: short, specific, honest. Headings are real questions or plain statements, not slogans.
+- No gradient text, no purple, no pill badges above every heading, no icon tile on every card, no fake stats or badges.
+- Accents used sparingly: the yellow highlighter on one phrase, Caveat handwriting for mentor notes, the paper note card.
+- The team note in config.js is a placeholder promise. Never invent a founding story, team size or results.
+- Real photos (config.photos) beat any illustration. Use them when provided.

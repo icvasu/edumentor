@@ -41,6 +41,12 @@ module.exports = {
   metaPixelId: "",        // "123456789012345"
   googleSiteVerification: "", // Search Console HTML-tag token
 
+  // ---- A short note from the team, shown on the home page. Write it in your own words. ----
+  teamNote: "Every family we speak to gets the same thing from us: a straight answer about their options, even when it isn't what they hoped to hear. If we think a college isn't worth the fees, we'll say so.", // TODO: rewrite in your own words, e.g. why you started Edumentor
+  teamSignoff: "Team Edumentor",
+  // ---- Real photos make the biggest difference to trust. Put files in src/assets/img/ and set paths like "assets/img/team.jpg" ----
+  photos: { hero: "", office: "" },
+
   // ---- Trust stats (ONLY real numbers — leave the array empty to hide) ----
   // Google/Meta ads policies and parents both punish inflated claims.
   stats: [
