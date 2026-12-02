@@ -54,8 +54,16 @@ module.exports = {
     // { value: "150+",   label: "Partner colleges" },
   ],
 
-  // ---- Real testimonials only (with permission). Empty = section hidden ----
+  // ---- Legal (shown in the Privacy Policy, needed for Google & Meta ads) ----
+  legalName: "",                 // TODO: registered business name, e.g. "Edumentor Education Services LLP"
+  grievanceOfficer: { name: "", email: "" }, // TODO: person who handles data/privacy complaints (DPDP Act)
+
+  // ---- Reviews ----
+  // Real reviews only, with the family's permission. They come in through the
+  // Feedback page (Sheet → "Feedback" tab); copy the approved ones here.
+  // Until this list has entries, the site shows a "Share your experience" card instead.
+  googleReviewsUrl: "", // TODO: your Google Business Profile reviews link
   testimonials: [
-    // { name: "Parent of Aditi S.", text: "…", course: "B.E. CSE, 2025" },
+    // { name: "Ramesh K.", role: "Parent", rating: 5, text: "…", course: "B.E. CSE", college: "RVCE", city: "Patna", year: "2026" },
   ],
 };

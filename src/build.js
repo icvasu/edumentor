@@ -57,7 +57,7 @@ function leadForm(id, { title = "Talk to a mentor", sub = "Leave your number and
       <div class="field"><label>I am a</label><div class="seg"><label><input type="radio" name="role" value="Student" checked><span>Student</span></label><label><input type="radio" name="role" value="Parent"><span>Parent</span></label></div></div>
       <div class="field"><label for="${id}-city">City</label><input id="${id}-city" name="city" autocomplete="address-level2"></div>
     </div>
-    <label class="consent"><input type="checkbox" name="consent" checked required><span>I agree to be contacted by ${esc(C.brand)} by call, SMS, WhatsApp or email about admissions, and I accept the <a href="privacy-policy.html">Privacy Policy</a>.</span></label>
+    <label class="consent"><input type="checkbox" name="consent" checked required><span>I'm 18 or older, or a parent/guardian. I agree to be contacted by ${esc(C.brand)} by call, SMS, WhatsApp or email about admissions, and I accept the <a href="privacy-policy.html">Privacy Policy</a>.</span></label>
     <button class="btn btn-primary" type="submit">${esc(cta)} ${I("arrow")}</button>
     <div class="form-note">${I("lock")} We only use your number to call you about admissions.</div>
   </form>
@@ -106,6 +106,20 @@ const crumbSchema = (items, file) => ({ "@context": "https://schema.org", "@type
 
 const checks = (arr, cls = "") => `<ul class="checks ${cls}">${arr.map((x) => `<li>${I("checkc")}<span>${esc(x)}</span></li>`).join("")}</ul>`;
 
+// ---------- reviews ----------
+const stars = (n) => `<span class="stars" aria-label="${n} out of 5 stars">${[1, 2, 3, 4, 5].map((i) => `<svg viewBox="0 0 24 24" class="${i <= n ? "on" : ""}" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`).join("")}</span>`;
+const initials = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+function reviewsSection({ soft = true, title = "What families tell us" } = {}) {
+  const list = C.testimonials;
+  if (!list.length) return `<section class="section ${soft ? "soft" : ""}"><div class="container"><div class="review-empty">
+<div><p class="hand" style="margin:0 0 4px">Studied with us, or helped your child through admissions with us?</p><h2>Your story could help another family decide.</h2><p class="lead">Tell us how it went, honestly. With your permission we'll share it here so other parents know what to expect.</p></div>
+<div class="btn-row"><a class="btn btn-blue" href="feedback.html">Share your experience</a>${C.googleReviewsUrl ? `<a class="btn btn-ghost" href="${esc(C.googleReviewsUrl)}" target="_blank" rel="noopener">Review us on Google</a>` : ""}</div></div></div></section>`;
+  return `<section class="section ${soft ? "soft" : ""}"><div class="container"><div class="section-head"><h2>${esc(title)}</h2><p class="lead">Shared with permission by students and parents we've worked with.</p></div>
+<div class="reviews">${list.map((t) => `<figure class="review">${stars(t.rating || 5)}<blockquote>${esc(t.text)}</blockquote>
+<figcaption><span class="avatar">${esc(initials(t.name))}</span><span><b>${esc(t.name)}</b>${t.role ? ` · ${esc(t.role)}` : ""}<small>${[t.course, t.college, t.city, t.year].filter(Boolean).map(esc).join(" · ")}</small></span></figcaption></figure>`).join("")}</div>
+<div class="btn-row mt-2">${C.googleReviewsUrl ? `<a class="btn btn-ghost" href="${esc(C.googleReviewsUrl)}" target="_blank" rel="noopener">Read all reviews on Google</a>` : ""}<a class="btn btn-ghost" href="feedback.html">Share your experience</a></div></div></section>`;
+}
+
 // ---------- layout ----------
 const orgSchema = {
   "@context": "https://schema.org", "@type": "EducationalOrganization", "@id": `${C.domain}/#org`, name: C.brand, url: C.domain,
@@ -118,7 +132,7 @@ function header(lp) {
   if (lp) return `<header class="header lp-header"><div class="container"><a class="logo" href="index.html"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}<small>Admission Mentors</small></span></a><a class="btn btn-blue btn-sm" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div></header>`;
   const streamLinks = Object.values(streams).map((s) => `<a href="${s.slug}.html"><span class="dd-ic" style="background:${s.color}">${I(s.icon)}</span><span>${esc(s.name)}<small>${esc(s.full)}</small></span></a>`).join("");
   const popular = ["engineering", "mbbs", "md-ms", "bba", "mba", "law", "design"].map((k) => courses[k]).map((c) => `<a href="${c.slug}.html"><span class="dd-ic" style="background:${c.color}">${I(c.icon)}</span><span>${esc(c.name)}<small>${esc(c.full)}</small></span></a>`).join("");
-  return `<div class="topbar"><div class="container"><div class="tb-items"><span>${I("phone")} <a href="${tel}">${esc(C.phone)}</a></span><span class="tb-hide">${I("mail")} <a href="mailto:${esc(C.email)}">${esc(C.email)}</a></span><span class="tb-hide">${I("clock")} ${esc(C.hours)}</span></div><span class="tb-hide">Admissions ${ac} open · Free counselling</span></div></div>
+  return `<div class="topbar"><div class="container"><div class="tb-items"><span>${I("phone")} <a href="${tel}">${esc(C.phone)}</a></span><span class="tb-hide">${I("mail")} <a href="mailto:${esc(C.email)}">${esc(C.email)}</a></span><span class="tb-hide">${I("clock")} ${esc(C.hours)}</span></div><span class="tb-hide">Counselling rounds move fast. One missed date can cost a seat. <a href="#" data-open-lead><b>Get the dates</b></a></span></div></div>
 <header class="header"><div class="container">
 <a class="logo" href="index.html" aria-label="${esc(C.brand)} home"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}<small>Admission Mentors</small></span></a>
 <nav class="nav" aria-label="Main">
@@ -141,7 +155,7 @@ function footer(lp) {
 <ul><li>${I("pin")} ${esc(C.address)}</li><li><a href="${tel}">${esc(C.phone)}</a></li><li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></li><li>${esc(C.hours)}</li></ul>${soc ? `<p class="mt-1">${soc}</p>` : ""}</div>
 <div><h4>Streams</h4><ul><li><a href="after-10th.html">After 10th</a></li><li><a href="after-12th.html">After 12th</a></li>${Object.values(streams).map((s) => `<li><a href="${s.slug}.html">${esc(s.name)}</a></li>`).join("")}</ul></div>
 <div><h4>Popular Courses</h4><ul>${["engineering", "mbbs", "md-ms", "bds", "bba", "mba", "law", "design"].map((k) => `<li><a href="${k}.html">${esc(courses[k].name)}</a></li>`).join("")}</ul></div>
-<div><h4>Company</h4><ul><li><a href="about.html">About Edumentor</a></li><li><a href="colleges.html">Colleges</a></li><li><a href="exams.html">Entrance Exams</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Disclaimer</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="about.html">About Edumentor</a></li><li><a href="colleges.html">Colleges</a></li><li><a href="exams.html">Entrance Exams</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="feedback.html">Share Feedback</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Disclaimer</a></li></ul></div>
 </div>${disc}
 <div class="foot-bottom"><span>© <span data-year>${YEAR}</span> ${esc(C.brand)}. All rights reserved.${C.gstin ? ` GSTIN: ${esc(C.gstin)}` : ""}</span><span>Made for students &amp; parents across India</span></div></div></footer>`;
 }
@@ -242,17 +256,30 @@ function buildHome() {
     ["We're not in the same city. Can you still help?", "Yes. Most of our counselling happens over phone, WhatsApp and video calls."],
   ];
   const photo = C.photos && C.photos.hero;
+  const cities = [...new Set(colleges.map((c) => c.city.replace(/\s*\(.*\)/, "").split(",").pop().trim()))];
   const body = `
 <section class="hero"><div class="container hero-grid">
-<div><p class="kicker">Admissions ${ac} · The first call is free</p>
+<div><p class="kicker">Planning <span class="rotator" data-words="engineering|MBBS|MD / MS|BDS|MBA|BBA|law|design">engineering</span> admission for ${ac}?</p>
 <h1>Choosing a college is a big decision. <span class="hl">You don't have to make it alone.</span></h1>
 <p class="lead">Edumentor's mentors sit with students and parents, look honestly at the marks, the ranks and the budget, and help you choose a course and a college that actually fits. Engineering, medical, management, law, design: after Class 10 or after Class 12.</p>
 <div class="btn-row"><button class="btn btn-primary" data-open-lead>Request a call back</button><a class="btn btn-ghost" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div>
+<p class="hero-small">The first call is free. Parents welcome.</p>
 </div>
-${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="Edumentor mentors with a student" width="560" height="640"></figure>` : `<div class="note-card" aria-label="What to keep ready for the first call">
-<p class="hand big">Before our first call, keep these handy:</p>
-<ul class="ticks"><li>Class 10 / 12 marks (expected marks are fine)</li><li>Entrance scores: JEE, NEET, CET, COMEDK…</li><li>A rough yearly budget</li><li>Cities you're okay with</li><li>2–3 courses the student is curious about</li></ul>
-<p class="hand">Don't have all of it? Call anyway. We'll figure it out together.</p></div>`}
+<div class="hero-visual">
+${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="Edumentor mentors with a student" width="560" height="640"></figure>` : `<div class="orbit-wrap"><canvas id="orbit" data-cities="${esc(cities.join("|"))}" aria-hidden="true"></canvas>
+<p class="orbit-cap"><span class="live-dot"></span> ${colleges.length} recommended colleges in ${cities.length} cities</p></div>`}
+<div class="note-card mini" aria-label="What to keep ready for the first call">
+<p class="hand big">Keep these handy for the first call:</p>
+<ul class="ticks"><li>Class 10 / 12 marks</li><li>Entrance scores (JEE, NEET, CET…)</li><li>A rough yearly budget</li></ul>
+<p class="hand">Don't have all of it? Call anyway.</p></div>
+</div>
+</div></section>
+
+<section class="hooks-strip"><div class="container hooks">
+<a class="hook" href="engineering.html"><b>Low JEE or CET rank?</b><span>COMEDK, university tests and management quota still open good doors.</span></a>
+<a class="hook" href="mbbs.html"><b>NEET score below the government cut-off?</b><span>Deemed, private and later-round seats exist. All need a NEET qualifying score.</span></a>
+<a class="hook" href="after-10th.html"><b>Confused after Class 10?</b><span>Pick a stream that keeps the right doors open for later.</span></a>
+<a class="hook" href="mba.html"><b>No top CAT percentile?</b><span>Good B-schools also admit through NMAT, SNAP, CMAT and their own process.</span></a>
 </div></section>
 
 <section class="section tight"><div class="container"><h2 class="h-sm">Where are you right now?</h2><div class="paths">${stages}</div></div></section>
@@ -281,7 +308,7 @@ ${collegeBand("medical", { title: "Medical colleges for MBBS and MD / MS", rever
 ${examChips(["jee-main", "neet-ug", "kcet", "comedk", "mht-cet", "bitsat", "cuet", "clat", "neet-pg", "cat", "nata", "ipmat"])}
 <p class="mt-2"><a href="exams.html">All entrance exams →</a></p></div></section>
 
-${C.testimonials.length ? `<section class="section soft"><div class="container"><div class="section-head"><h2>From families we've worked with</h2></div><div class="grid g3">${C.testimonials.map((t) => `<div class="card tcard"><blockquote>“${esc(t.text)}”</blockquote><cite>${esc(t.name)}</cite><br><small>${esc(t.course)}</small></div>`).join("")}</div></div></section>` : ""}
+${reviewsSection()}
 ${faqBlock(faqs, "Questions parents ask us")}
 ${ctaBand()}`;
   page("index.html", {
@@ -533,18 +560,63 @@ function buildStatic() {
 </div><aside><div class="lead-card">${leadForm("contact-form", { title: "Send us your details" })}</div></aside></div></section>` });
 
   const legal = (file, title, html) => page(file, { title, description: `${title} of ${C.brand}.`, body: `<section class="section"><div class="container prose" style="max-width:820px">${crumbs([[title]])}<h1 class="mt-2">${title}</h1>${html}</div></section>` });
-  legal("privacy-policy.html", "Privacy Policy", `<p>Last updated: ${new Date().toISOString().slice(0, 10)}</p>
-<h2>What we collect</h2><p>When you fill a form on this website we collect your name, mobile number, email (optional), course of interest, city and whether you are a student or parent. We also record the page you submitted from and the advertising source (such as UTM parameters, gclid or fbclid) so we can understand which channels help families find us.</p>
-<h2>How we use it</h2><p>Only to contact you about counselling and admissions by call, SMS, WhatsApp or email, and to improve our services. We do not sell or rent your personal data to anyone.</p>
-<h2>Cookies & analytics</h2><p>We may use Google Analytics, Google Ads and Meta (Facebook/Instagram) pixels to measure site visits and ad performance. These tools may use cookies. You can block cookies in your browser settings.</p>
-<h2>Storage & retention</h2><p>Enquiries are stored securely in access-controlled systems and kept only as long as needed for counselling or as required by law.</p>
-<h2>Your rights</h2><p>You may ask us to access, correct or delete your data, or to stop contacting you, at any time by writing to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>. This policy is intended to align with India's Digital Personal Data Protection Act, 2023.</p>
-<h2>Contact</h2><p>${esc(C.brand)}, ${esc(C.address)}. Phone: ${esc(C.phone)}.</p>`);
+  const org = C.legalName || C.brand;
+  const go = C.grievanceOfficer || {};
+  legal("privacy-policy.html", "Privacy Policy", `<p><b>Last updated:</b> ${new Date().toISOString().slice(0, 10)}</p>
+<p>This policy explains what personal data ${esc(org)} ("${esc(C.brand)}", "we") collects through ${esc(C.domain.replace(/^https?:\/\//, ""))}, our advertisements and our lead forms (including Google and Meta/Facebook/Instagram lead forms), why we collect it, and the choices you have. It is written to follow India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the Information Technology Act, 2000 and its rules.</p>
+<h2>1. Who we are</h2><p>${esc(org)} provides education counselling and college admission guidance. Address: ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>
+<h2>2. What we collect</h2><ul>
+<li><b>Details you give us:</b> name, mobile number, email (optional), city, the course you're interested in, whether you are a student or parent, and anything you write in a message or feedback form.</li>
+<li><b>Ad and visit information:</b> the page you were on, the page you first landed on, the referring website, and campaign tags such as UTM parameters, Google click ID (gclid) and Meta click ID (fbclid).</li>
+<li><b>Lead forms on Google and Meta:</b> if you submit a lead form inside a Google or Meta (Facebook/Instagram) ad, that platform shares the details you entered in the form with us.</li>
+<li><b>Device and usage data:</b> collected automatically by analytics and advertising tools (see section 5), such as browser type, approximate location, pages viewed and actions taken.</li></ul>
+<p>We do not ask for passwords, payment card details, Aadhaar numbers or other sensitive information through this website.</p>
+<h2>3. Why we use it</h2><ul>
+<li>To call, message (SMS / WhatsApp) or email you about the counselling and admission guidance you asked for.</li>
+<li>To prepare course and college options suited to the student.</li>
+<li>To understand which pages and advertisements help families find us, and to improve them.</li>
+<li>To show our ads to people who visited our website (remarketing), and to measure ad results.</li>
+<li>To meet legal obligations.</li></ul>
+<p>We process your data on the basis of the consent you give when you submit a form. You can withdraw consent at any time (section 8).</p>
+<h2>4. Children's data</h2><p>Many of the students we help are under 18. Under the DPDP Act, data of a person under 18 should be shared by, or with the consent of, a parent or legal guardian. Our forms ask you to confirm that you are 18 or older or a parent/guardian. If you are under 18, please ask your parent or guardian to contact us. We do not use children's data for targeted advertising or behavioural monitoring.</p>
+<h2>5. Cookies, pixels and advertising tools</h2><p>Our website may use the following tools, which may place cookies or similar technologies on your device:</p><ul>
+<li><b>Google Analytics 4</b> to understand how visitors use the site.</li>
+<li><b>Google Ads conversion tracking and remarketing</b> to measure enquiries from our ads and to show our ads to past visitors.</li>
+<li><b>Meta Pixel</b> (Facebook / Instagram) to measure enquiries from our ads and to show our ads to past visitors.</li></ul>
+<p>These providers process data under their own policies: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> and <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Meta Privacy Policy</a>. You can opt out of personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> and in <a href="https://www.facebook.com/adpreferences" target="_blank" rel="noopener">Meta Ad Preferences</a>, or block cookies in your browser settings.</p>
+<h2>6. Who we share it with</h2><p>We do not sell or rent your personal data. We share it only with:</p><ul>
+<li>Service providers that help us run our business, such as Google Workspace (where enquiries are stored), website hosting (Netlify), and calling or messaging services. They may only use it to provide services to us.</li>
+<li>A college or university, only when you ask us to help you apply there, and only the details needed for that application.</li>
+<li>Authorities, when required by law.</li></ul>
+<h2>7. How long we keep it</h2><p>We keep enquiry data for up to 24 months after our last contact with you, or less if you ask us to delete it, unless the law requires us to keep it longer. Data is stored in access-controlled systems, and only our team members who need it can see it.</p>
+<h2>8. Your rights</h2><p>You can ask us to: see the data we hold about you; correct or update it; delete it; or stop contacting you. You can also withdraw your consent at any time. Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or reply "STOP" to any of our WhatsApp messages. We will respond within 30 days.</p>
+<h2>9. Grievance officer</h2><p>If you have a concern about how we handle your data, contact our Grievance Officer${go.name ? `, <b>${esc(go.name)}</b>` : ""}, at <a href="mailto:${esc(go.email || C.email)}">${esc(go.email || C.email)}</a> or ${esc(C.phone)}. If you are not satisfied with our response, you may approach the Data Protection Board of India.</p>
+<h2>10. Changes to this policy</h2><p>We may update this policy from time to time. The latest version will always be on this page with its "last updated" date.</p>
+<h2>11. Contact</h2><p>${esc(org)}, ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>`);
   legal("terms.html", "Terms & Disclaimer", `<h2>Nature of service</h2><p>${esc(C.brand)} provides education counselling and admission guidance. We are not a university, college or examination body, and we are not their official representative unless explicitly stated.</p>
 <h2>No guarantee of admission</h2><p>Admission decisions are made solely by institutions and the authorities concerned, under applicable eligibility rules and regulations, including NEET for medical and dental courses. We do not guarantee admission to any course or college.</p>
 <h2>Fees</h2><p>Institution fees are paid directly to the institution against an official receipt. Any counselling service fee charged by ${esc(C.brand)} will be communicated in writing before services begin.</p>
 <h2>Accuracy of information</h2><p>We take care to keep course, exam and college information accurate, but details change frequently. Always confirm on the official websites before making decisions.</p>
 <h2>Trademarks</h2><p>College and exam names are used only to identify them and belong to their respective owners.</p>`);
+
+  page("feedback.html", { title: "Share Your Experience – Feedback", description: `Studied with ${C.brand} or took admission guidance from us? Share your feedback and help other families decide.`, noPopup: true, schema: [crumbSchema([["Feedback"]], "feedback.html")],
+    body: `${pageHero({ crumbItems: [["Feedback"]], eyebrow: "Feedback", h1: "How was your experience with us?", lead: "Good or bad, we want to hear it. Your feedback helps us improve, and with your permission it helps other families decide.", ctas: false })}
+<section class="section"><div class="container" style="max-width:760px"><div class="lead-card lead-wrap">
+<form class="feedback-form form-grid" id="feedback-form" novalidate>
+<input type="hidden" name="form_type" value="feedback">
+<div class="two"><div class="field"><label for="fb-name">Your name <span class="req">*</span></label><input id="fb-name" name="name" autocomplete="name" required><div class="err">Please enter your name.</div></div>
+<div class="field"><label>I am a</label><div class="seg"><label><input type="radio" name="role" value="Student" checked><span>Student</span></label><label><input type="radio" name="role" value="Parent"><span>Parent</span></label></div></div></div>
+<div class="two"><div class="field"><label for="fb-course">Course</label><input id="fb-course" name="course" placeholder="e.g. B.E. CSE, MBBS"></div>
+<div class="field"><label for="fb-college">College joined</label><input id="fb-college" name="college"></div></div>
+<div class="two"><div class="field"><label for="fb-city">Your city</label><input id="fb-city" name="city" autocomplete="address-level2"></div>
+<div class="field"><label for="fb-phone">Mobile (not published)</label><input id="fb-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel"><div class="err">Enter a valid 10-digit mobile number, or leave it blank.</div></div></div>
+<div class="field"><label>Your rating <span class="req">*</span></label><div class="rate">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" id="r${n}" name="rating" value="${n}"${n === 5 ? " checked" : ""}><label for="r${n}" title="${n} star${n > 1 ? "s" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><span class="sr-only">${n} stars</span></label>`).join("")}</div></div>
+<div class="field"><label for="fb-msg">Your feedback <span class="req">*</span></label><textarea id="fb-msg" name="message" rows="5" required placeholder="What went well? What could we have done better?"></textarea><div class="err">Please write a few words.</div></div>
+<label class="consent"><input type="checkbox" name="publish" value="Yes"><span>${esc(C.brand)} may publish my first name, rating and feedback on its website and social media.</span></label>
+<button class="btn btn-primary" type="submit">Send feedback</button>
+</form>
+<div class="form-success" role="status"><div class="ok">${I("check")}</div><h3>Thank you for taking the time.</h3><p>We read every response. If you left your number and something needs fixing, we'll call you.</p><a class="btn btn-ghost" href="index.html">Back to home</a></div>
+</div></div></section>` });
 
   page("thank-you.html", { title: "Thank You – We'll Call You Shortly", description: "Thank you for contacting Edumentor.", noindex: true, noPopup: true,
     body: `<section class="section"><div class="container center" style="max-width:720px"><div class="form-success" style="display:block"><div class="ok">${I("check")}</div><h1>Thank you! Your request is received.</h1><p class="lead" style="margin:0 auto 24px">An Edumentor admission mentor will call you shortly${C.hours ? ` (${esc(C.hours)})` : ""}. Keep your marks card and entrance scores handy.</p>
