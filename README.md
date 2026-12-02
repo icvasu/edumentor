@@ -6,7 +6,7 @@ A static website: 106 pages, no dependencies, and it works on any host.
 ```
 node src/build.js        # outputs to dist/
 ```
-Upload the `dist/` folder to Netlify, Vercel, Cloudflare Pages or Hostinger. On Netlify, Vercel and Cloudflare, `/pcm` serves `pcm.html` automatically, which gives clean URLs.
+**Recommended free hosting: Cloudflare Pages.** Connect this GitHub repo, set build command `node src/build.js` and output directory `dist`. Every push redeploys automatically. Netlify also works (`netlify.toml` is included). Any static host (Hostinger, etc.) works by uploading `dist/`. On Netlify, Vercel and Cloudflare, `/pcm` serves `pcm.html` automatically, which gives clean URLs.
 
 ## Edit content
 | What | File |
