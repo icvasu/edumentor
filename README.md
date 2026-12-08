@@ -1,4 +1,4 @@
-# Edumentor website
+# Edumentor360 website
 
 A static website: 106 pages, no dependencies, and it works on any host.
 

@@ -1,4 +1,4 @@
-# Edumentor website: notes for Claude
+# Edumentor360 website: notes for Claude
 
 Static site generator with zero dependencies. `node src/build.js` builds `dist/` and fails if any internal link is broken. Always rebuild after edits.
 

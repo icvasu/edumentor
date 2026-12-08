@@ -1,7 +1,7 @@
 /**
- * Edumentor → Google Sheet lead collector
+ * Edumentor360 → Google Sheet lead collector
  * Setup (5 minutes):
- *  1. Create a Google Sheet named "Edumentor Leads".
+ *  1. Create a Google Sheet named "Edumentor360 Leads".
  *  2. Extensions → Apps Script → paste this file → Save.
  *  3. (Optional) set NOTIFY_EMAIL below to get an email for every new lead.
  *  4. Deploy → New deployment → type "Web app"

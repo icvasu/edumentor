@@ -37,7 +37,7 @@ const streams = {
     exams: ["jee-main", "jee-advanced", "kcet", "comedk", "mht-cet", "bitsat", "viteee", "srmjeee", "met", "nata", "nda", "cuet"],
     faqs: [
       ["What is the best course after 12th PCM?", "For most PCM students, B.E./B.Tech in a branch that matches their interest (Computer Science, AI & ML, Electronics, Mechanical, etc.) gives the strongest career returns. Architecture, BCA, B.Sc and defence are excellent alternatives depending on interest and exam scores."],
-      ["Can I get engineering admission with a low JEE / CET rank?", "Yes. Apart from JEE and state CETs, many reputed private colleges and deemed universities admit students through their own entrance tests, COMEDK and management quota seats. Edumentor guides you through every legitimate route and the realistic options for your score."],
+      ["Can I get engineering admission with a low JEE / CET rank?", "Yes. Apart from JEE and state CETs, many reputed private colleges and deemed universities admit students through their own entrance tests, COMEDK and management quota seats. Edumentor360 guides you through every legitimate route and the realistic options for your score."],
       ["Can PCM students do commerce or law?", "Yes. PCM students can take B.Com, BBA, BBA-LLB, B.Des and many other courses. Maths is often an advantage for finance, economics and analytics."],
     ],
   },
@@ -53,7 +53,7 @@ const streams = {
     courses: ["mbbs", "bds", "ayush", "nursing", "pharmacy", "physiotherapy", "allied-health", "bsc", "md-ms"],
     exams: ["neet-ug", "neet-pg", "cuet"],
     faqs: [
-      ["Is NEET compulsory for MBBS in private and management quota seats?", "Yes. Since 2016, admission to every MBBS and BDS seat in India (government, private, deemed, management and NRI quota) requires a NEET-UG qualifying score. Seats are allotted through MCC or state counselling. Edumentor helps you plan counselling choices and quota options legally and transparently."],
+      ["Is NEET compulsory for MBBS in private and management quota seats?", "Yes. Since 2016, admission to every MBBS and BDS seat in India (government, private, deemed, management and NRI quota) requires a NEET-UG qualifying score. Seats are allotted through MCC or state counselling. Edumentor360 helps you plan counselling choices and quota options legally and transparently."],
       ["What are good options other than MBBS after PCB?", "BDS, BAMS, BHMS, B.Sc Nursing, B.Pharm, BPT (Physiotherapy), B.Sc Allied Health (Radiology, Cardiac Care, Lab Technology, etc.) and Biotechnology all offer stable, respected careers."],
       ["Can PCB students do engineering?", "Only a few branches such as Biotechnology and Biomedical Engineering in some colleges accept PCB. Most B.Tech programmes require Maths in Class 12, which is why many students choose PCMB."],
     ],

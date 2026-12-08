@@ -1,4 +1,4 @@
-/* Edumentor front-end: menu, lead popup, Google Sheet submission, tracking */
+/* Edumentor360 front-end: menu, lead popup, Google Sheet submission, tracking */
 (function () {
   var CFG = window.EDU || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -117,7 +117,7 @@
         if (s) { form.style.display = "none"; s.style.display = "block"; }
         if (CFG.thankYou) setTimeout(function () { location.href = CFG.thankYou + "?c=" + encodeURIComponent(fd.get("course") || ""); }, 1400);
       };
-      if (!CFG.sheetUrl) { console.warn("Edumentor: sheetUrl not set in src/config.js, so the lead was not stored."); done(); return; }
+      if (!CFG.sheetUrl) { console.warn("Edumentor360: sheetUrl not set in src/config.js, so the lead was not stored."); done(); return; }
       fetch(CFG.sheetUrl, { method: "POST", mode: "no-cors", body: data }).then(done).catch(function () {
         form.classList.remove("sending");
         alert("Sorry, something went wrong. Please call or WhatsApp us — we'll help right away.");
@@ -263,7 +263,7 @@
       var s = form.parentNode.querySelector(".form-success"); if (s) s.style.display = "block";
       try { if (window.gtag) gtag("event", "feedback_submit", { rating: data.get("rating") }); } catch (x) {}
     };
-    if (!CFG.sheetUrl) { console.warn("Edumentor: sheetUrl not set; feedback not stored."); done(); return; }
+    if (!CFG.sheetUrl) { console.warn("Edumentor360: sheetUrl not set; feedback not stored."); done(); return; }
     form.classList.add("sending");
     fetch(CFG.sheetUrl, { method: "POST", mode: "no-cors", body: data }).then(done).catch(function () {
       form.classList.remove("sending");

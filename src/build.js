@@ -1,4 +1,4 @@
-// Edumentor static site generator — no dependencies.  Run: node src/build.js
+// Edumentor360 static site generator — no dependencies.  Run: node src/build.js
 const fs = require("fs");
 const path = require("path");
 const C = require("./config");
@@ -21,7 +21,8 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const abs = (p) => `${C.domain}/${p === "index.html" ? "" : p.replace(/\.html$/, "")}`;
 const tel = `tel:${C.phoneRaw}`;
-const wa = (msg = "Hi Edumentor, I need admission guidance.") => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
+const mailLink = C.email ? `${mailLink}` : `<a href="tel:${C.phoneRaw}">${esc(C.phone)}</a> (call or WhatsApp)`;
+const wa = (msg = "Hi Edumentor360, I need admission guidance.") => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
 const byGroup = (g) => colleges.filter((c) => c.group === g);
 const mono = (c) => c.short.replace(/[^A-Za-z]/g, "").slice(0, 4).toUpperCase();
@@ -79,7 +80,7 @@ function collegeBand(group, { title, reverse = false, sub } = {}) {
   if (!list.length) return "";
   const cards = list.map(collegeCard).join("");
   return `<section class="college-band" aria-label="${esc(title || "Top colleges")}">
-  <div class="container"><div class="band-head"><div><span class="eyebrow gold">${I("award")} Recommended by Edumentor</span><h2>${esc(title || `Top ${groupLabel[group]} Colleges We Recommend`)}</h2>${sub ? `<p class="lead mt-1" style="font-size:1rem">${esc(sub)}</p>` : ""}</div>
+  <div class="container"><div class="band-head"><div><span class="eyebrow gold">${I("award")} Recommended by Edumentor360</span><h2>${esc(title || `Top ${groupLabel[group]} Colleges We Recommend`)}</h2>${sub ? `<p class="lead mt-1" style="font-size:1rem">${esc(sub)}</p>` : ""}</div>
   <div class="btn-row"><a class="btn btn-ghost btn-sm" href="colleges.html#${group}">All colleges</a><button class="btn btn-blue btn-sm" data-open-lead data-course="${esc(group === "medical" ? "MBBS" : group === "engineering" ? COURSE_OPTIONS[0] : COURSE_OPTIONS[7])}">Check admission chances</button></div></div></div>
   <div class="marquee${reverse ? " reverse" : ""}" style="--dur:${list.length * 7}s"><div class="marquee-track">${cards}<div style="display:contents" aria-hidden="true">${cards.replace(/<a /g, '<a tabindex="-1" ')}</div></div></div>
 </section>`;
@@ -128,8 +129,8 @@ const orgSchema = {
   "@context": "https://schema.org", "@type": ["EducationalOrganization", "LocalBusiness"], "@id": `${C.domain}/#org`, name: C.brand, url: C.domain,
   logo: `${C.domain}/assets/img/logo-512.png`, image: `${C.domain}/assets/img/og-image.png`, priceRange: "Free first consultation",
   ...(C.openingHours ? { openingHours: C.openingHours } : {}),
-  description: "Edumentor is an education consultancy offering career counselling and college admission mentorship for students after Class 10 and Class 12, covering engineering, medical (MBBS, PG), management, law and design admissions in India.",
-  telephone: C.phoneRaw, email: C.email, address: { "@type": "PostalAddress", streetAddress: C.address, addressLocality: C.city, addressCountry: "IN" },
+  description: "Edumentor360 is an education consultancy offering career counselling and college admission mentorship for students after Class 10 and Class 12, covering engineering, medical (MBBS, PG), management, law and design admissions in India.",
+  telephone: C.phoneRaw, ...(C.email ? { email: C.email } : {}), address: { "@type": "PostalAddress", streetAddress: C.address, addressLocality: C.city, addressCountry: "IN" },
   areaServed: "IN", sameAs: Object.values(C.social).filter(Boolean), ...(C.foundedYear ? { foundingDate: C.foundedYear } : {}),
 };
 
@@ -137,7 +138,7 @@ function header(lp) {
   if (lp) return `<header class="header lp-header"><div class="container"><a class="logo" href="index.html"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}<small>Admission Mentors</small></span></a><a class="btn btn-blue btn-sm" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div></header>`;
   const streamLinks = Object.values(streams).map((s) => `<a href="${s.slug}.html"><span class="dd-ic" style="background:${s.color}">${I(s.icon)}</span><span>${esc(s.name)}<small>${esc(s.full)}</small></span></a>`).join("");
   const popular = ["engineering", "mbbs", "md-ms", "bba", "mba", "law", "design"].map((k) => courses[k]).map((c) => `<a href="${c.slug}.html"><span class="dd-ic" style="background:${c.color}">${I(c.icon)}</span><span>${esc(c.name)}<small>${esc(c.full)}</small></span></a>`).join("");
-  return `<div class="topbar"><div class="container"><div class="tb-items"><span>${I("phone")} <a href="${tel}">${esc(C.phone)}</a></span><span class="tb-hide">${I("mail")} <a href="mailto:${esc(C.email)}">${esc(C.email)}</a></span><span class="tb-hide">${I("clock")} ${esc(C.hours)}</span></div><span class="tb-hide">Counselling rounds move fast. One missed date can cost a seat. <a href="#" data-open-lead><b>Get the dates</b></a></span></div></div>
+  return `<div class="topbar"><div class="container"><div class="tb-items"><span>${I("phone")} <a href="${tel}">${esc(C.phone)}</a></span>${C.email ? `<span class="tb-hide">${I("mail")} ${mailLink}</span>` : ""}<span class="tb-hide">${I("clock")} ${esc(C.hours)}</span></div><span class="tb-hide">Counselling rounds move fast. One missed date can cost a seat. <a href="#" data-open-lead><b>Get the dates</b></a></span></div></div>
 <header class="header"><div class="container">
 <a class="logo" href="index.html" aria-label="${esc(C.brand)} home"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}<small>Admission Mentors</small></span></a>
 <nav class="nav" aria-label="Main">
@@ -157,10 +158,10 @@ function footer(lp) {
   const soc = Object.entries(C.social).filter(([, v]) => v).map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${k[0].toUpperCase() + k.slice(1)}</a>`).join(" · ");
   return `<footer class="footer"><div class="container"><div class="foot-grid">
 <div><a class="logo" href="index.html"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}</span></a><p class="mt-1">${esc(C.tagline)}. Honest career counselling and admission guidance for students and parents.</p>
-<ul><li>${I("pin")} ${esc(C.address)}</li><li><a href="${tel}">${esc(C.phone)}</a></li><li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></li><li>${esc(C.hours)}</li></ul>${soc ? `<p class="mt-1">${soc}</p>` : ""}</div>
+<ul><li>${I("pin")} ${esc(C.address)}</li><li><a href="${tel}">${esc(C.phone)}</a></li>${C.email ? `<li>${mailLink}</li>` : ""}<li>${esc(C.hours)}</li></ul>${soc ? `<p class="mt-1">${soc}</p>` : ""}</div>
 <div><h4>Streams</h4><ul><li><a href="after-10th.html">After 10th</a></li><li><a href="after-12th.html">After 12th</a></li>${Object.values(streams).map((s) => `<li><a href="${s.slug}.html">${esc(s.name)}</a></li>`).join("")}</ul></div>
 <div><h4>Popular Courses</h4><ul>${["engineering", "mbbs", "md-ms", "bds", "bba", "mba", "law", "design"].map((k) => `<li><a href="${k}.html">${esc(courses[k].name)}</a></li>`).join("")}</ul></div>
-<div><h4>Company</h4><ul><li><a href="about.html">About Edumentor</a></li><li><a href="colleges.html">Colleges</a></li><li><a href="exams.html">Entrance Exams</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="feedback.html">Share Feedback</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Disclaimer</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="about.html">About Edumentor360</a></li><li><a href="colleges.html">Colleges</a></li><li><a href="exams.html">Entrance Exams</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="feedback.html">Share Feedback</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Disclaimer</a></li></ul></div>
 </div>${disc}
 <div class="foot-bottom"><span>© <span data-year>${YEAR}</span> ${esc(C.brand)}. All rights reserved.${C.gstin ? ` GSTIN: ${esc(C.gstin)}` : ""}</span><span>Made for students &amp; parents across India</span></div></div></footer>`;
 }
@@ -261,7 +262,7 @@ function buildHome() {
     ["My child got a low rank. Is a good college still possible?", "Often, yes. Besides the main counselling round there are other entrance exams, later rounds, private and deemed universities, and management quota seats. We look at the actual score and budget and tell you honestly what's realistic."],
     ["Is management quota admission legal?", "Yes. Private colleges have management and NRI quota seats under state and regulatory rules. For MBBS, BDS and MD/MS these seats are still filled only through official counselling, and need a NEET qualifying score. We'll explain how it works for the college you have in mind."],
     ["Do we have to pay for the first session?", "No. The first counselling call is free, for both students and parents."],
-    ["Do we pay the college fees to Edumentor?", "No. College fees are always paid directly to the college, and you get the college's official receipt."],
+    ["Do we pay the college fees to Edumentor360?", "No. College fees are always paid directly to the college, and you get the college's official receipt."],
     ["Which courses do you help with?", "Engineering, MBBS, BDS, AYUSH, PG medical (MD/MS), nursing, pharmacy, allied health, BBA, B.Com, MBA, law, design and architecture, plus stream selection after Class 10."],
     ["We're not in the same city. Can you still help?", "Yes. Most of our counselling happens over phone, WhatsApp and video calls."],
   ];
@@ -271,12 +272,12 @@ function buildHome() {
 <section class="hero"><div class="container hero-grid">
 <div><p class="kicker">Planning <span class="rotator" data-words="engineering|MBBS|MD / MS|BDS|MBA|BBA|law|design">engineering</span> admission for ${ac}?</p>
 <h1>Choosing a college is a big decision. <span class="hl">You don't have to make it alone.</span></h1>
-<p class="lead">Edumentor's mentors sit with students and parents, look honestly at the marks, the ranks and the budget, and help you choose a course and a college that actually fits. Engineering, medical, management, law, design: after Class 10 or after Class 12.</p>
+<p class="lead">Edumentor360's mentors sit with students and parents, look honestly at the marks, the ranks and the budget, and help you choose a course and a college that actually fits. Engineering, medical, management, law, design: after Class 10 or after Class 12.</p>
 <div class="btn-row"><button class="btn btn-primary" data-open-lead>Request a call back</button><a class="btn btn-ghost" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div>
 <p class="hero-small">The first call is free. Parents welcome.</p>
 </div>
 <div class="hero-visual">
-${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="Edumentor mentors with a student" width="560" height="640"></figure>` : `<div class="orbit-wrap"><canvas id="orbit" data-cities="${esc(cities.join("|"))}" aria-hidden="true"></canvas>
+${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="Edumentor360 mentors with a student" width="560" height="640"></figure>` : `<div class="orbit-wrap"><canvas id="orbit" data-cities="${esc(cities.join("|"))}" aria-hidden="true"></canvas>
 <p class="orbit-cap"><span class="live-dot"></span> ${colleges.length} recommended colleges in ${cities.length} cities</p></div>`}
 <div class="note-card mini" aria-label="What to keep ready for the first call">
 <p class="hand big">Keep these handy for the first call:</p>
@@ -356,7 +357,7 @@ function buildAfter10() {
 </div></section>
 ${collegeBand("engineering", { title: "Where PCM students can reach: top engineering colleges" })}
 ${faqBlock(faqs)}${ctaBand(COURSE_OPTIONS[12])}`;
-  page("after-10th.html", { title: ["Career Options After 10th: Which Stream to Choose", "Career Options After 10th"], description: "Confused after Class 10? Compare PCM, PCB, PCMB, Commerce, Arts, Diploma & ITI: subjects, careers, courses after 12th and top colleges. Free counselling by Edumentor.", body, schema: [faqSchema(faqs), crumbSchema([["After 10th"]], "after-10th.html")], course: COURSE_OPTIONS[12] });
+  page("after-10th.html", { title: ["Career Options After 10th: Which Stream to Choose", "Career Options After 10th"], description: "Confused after Class 10? Compare PCM, PCB, PCMB, Commerce, Arts, Diploma & ITI: subjects, careers, courses after 12th and top colleges. Free counselling by Edumentor360.", body, schema: [faqSchema(faqs), crumbSchema([["After 10th"]], "after-10th.html")], course: COURSE_OPTIONS[12] });
 }
 
 // ===== AFTER 12TH =====
@@ -439,7 +440,7 @@ function buildBranch(b) {
   const others = Object.values(branches).filter((x) => x.slug !== b.slug);
   const faqs = [
     [`Is ${b.short} a good branch?`, `${b.scope} ${b.bestFor}`],
-    [`Which colleges are best for ${b.short}?`, `Reputed colleges such as ${byGroup("engineering").slice(0, 5).map((c) => c.short).join(", ")} offer ${b.short} or closely related programmes. Branch availability and cut-offs change each year. Contact Edumentor for an updated, personalised list.`],
+    [`Which colleges are best for ${b.short}?`, `Reputed colleges such as ${byGroup("engineering").slice(0, 5).map((c) => c.short).join(", ")} offer ${b.short} or closely related programmes. Branch availability and cut-offs change each year. Contact Edumentor360 for an updated, personalised list.`],
     [`Can I get ${b.short} with a low rank?`, `Yes. Through COMEDK, state CETs, university entrance tests and management quota seats, you can find reputed colleges offering ${b.short}. Talk to our mentors for options that match your score.`],
   ];
   const body = `${pageHero({ crumbItems: [["PCM", "pcm.html"], ["Engineering", "engineering.html"], [b.short]], eyebrow: `${I(b.icon)} Engineering branch guide`, h1: `${esc(b.name)} (${esc(b.short)}): Subjects, Careers &amp; Colleges`, lead: b.about, icon: b.icon, color: b.color, facts: [["Degree", "B.E. / B.Tech (4 years)"], ["Best for", b.bestFor], ["Future scope", b.scope.split(".")[0]]], course: COURSE_OPTIONS[0] })}
@@ -465,7 +466,7 @@ ${ctaBand(COURSE_OPTIONS[0])}`;
 function buildCollege(c) {
   const course = c.group === "medical" ? "MBBS" : c.group === "engineering" ? COURSE_OPTIONS[0] : COURSE_OPTIONS[7];
   const faqs = [
-    [`How can I get admission to ${c.name}?`, `Admission routes include: ${c.routes.join("; ")}. Exact rules, cut-offs and seat availability change every year. Edumentor helps you understand the eligible route for your profile.`],
+    [`How can I get admission to ${c.name}?`, `Admission routes include: ${c.routes.join("; ")}. Exact rules, cut-offs and seat availability change every year. Edumentor360 helps you understand the eligible route for your profile.`],
     [`Which entrance exams does ${c.short} accept?`, `${c.short} admissions use ${c.exams.map((e) => exams[e].name).join(", ")} as applicable for the programme.`],
     [`What is the fee at ${c.short}?`, `Fees depend on the programme, quota and year, and are revised by the institution or the fee regulatory authority. Request the latest fee structure from our counsellor; all fees are paid directly to the institution.`],
     [`Where is ${c.name} located?`, `${c.name} is located in ${c.city}, ${c.state}.`],
@@ -503,7 +504,7 @@ function buildCollegesIndex() {
 ${["engineering", "medical", "management"].map((g, i) => `<section class="section ${i % 2 ? "soft" : ""}" id="${g}"><div class="container"><div class="section-head"><span class="eyebrow">${I(g === "medical" ? "stethoscope" : g === "engineering" ? "cpu" : "briefcase")} ${groupLabel[g]}</span><h2>Top ${groupLabel[g]} Colleges</h2></div>
 <div class="grid g3" style="justify-items:stretch">${byGroup(g).map((c) => collegeCard(c).replace('class="ccard"', 'class="ccard" style="width:auto"')).join("")}</div></div></section>`).join("")}
 ${daBanner()}${ctaBand()}`;
-  page("colleges.html", { title: ["Top Engineering, MBBS & Management Colleges", "Top Colleges for Admission"], description: "Explore top engineering, medical and management colleges recommended by Edumentor: courses, admission routes, entrance exams and highlights. Free admission counselling.", body, schema: [crumbSchema([["Colleges"]], "colleges.html"), { "@context": "https://schema.org", "@type": "ItemList", itemListElement: colleges.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`college-${c.slug}.html`), name: c.name })) }] });
+  page("colleges.html", { title: ["Top Engineering, MBBS & Management Colleges", "Top Colleges for Admission"], description: "Explore top engineering, medical and management colleges recommended by Edumentor360: courses, admission routes, entrance exams and highlights. Free admission counselling.", body, schema: [crumbSchema([["Colleges"]], "colleges.html"), { "@context": "https://schema.org", "@type": "ItemList", itemListElement: colleges.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`college-${c.slug}.html`), name: c.name })) }] });
 }
 
 // ===== EXAM PAGES =====
@@ -515,7 +516,7 @@ function buildExam(slug, e) {
   const faqs = [
     [`What is ${e.name}?`, `${e.full} (${e.name}) is conducted by ${e.body}. ${e.about}`],
     [`When is ${e.name} held?`, `${e.when}. Always check the official website (${e.site.replace("https://", "")}) for the current schedule.`],
-    [`What if I get a low score in ${e.name}?`, medical ? `You may still find options through later counselling rounds, deemed university seats and management/NRI quota seats, as long as you meet the NEET qualifying criteria. Talk to Edumentor for a realistic plan.` : `A low score is not the end. Other entrance exams, private universities and management quota seats can still lead to a reputed college. Talk to Edumentor for options matched to your score.`],
+    [`What if I get a low score in ${e.name}?`, medical ? `You may still find options through later counselling rounds, deemed university seats and management/NRI quota seats, as long as you meet the NEET qualifying criteria. Talk to Edumentor360 for a realistic plan.` : `A low score is not the end. Other entrance exams, private universities and management quota seats can still lead to a reputed college. Talk to Edumentor360 for options matched to your score.`],
   ];
   const body = `${pageHero({ crumbItems: [["Exams", "exams.html"], [e.name]], eyebrow: `${I("file")} Entrance exam guide`, h1: `${esc(e.name)} ${YEAR + 1}: Eligibility, Pattern, Colleges &amp; Admission`, lead: e.about, icon: "file", color: "#1d4ed8", facts: [["Conducted by", e.body], ["For", e.forCourses], ["Usually held", e.when]], course })}
 <section class="section"><div class="container with-aside"><div class="prose">
@@ -525,7 +526,7 @@ function buildExam(slug, e) {
 </tbody></table></div>
 ${leads.length ? `<h2>Courses you can get through ${esc(e.name)}</h2><div class="grid g2">${leads.map((c) => `<a class="card" href="${c.slug}.html"><h3>${esc(c.name)}</h3><p>${esc(c.full)}</p></a>`).join("")}</div>` : ""}
 ${accepts.length ? `<h2>Recommended colleges accepting ${esc(e.name)}</h2><div class="grid g2">${accepts.map((c) => `<a class="card" href="college-${c.slug}.html"><h3>${esc(c.name)}</h3><p>${esc(c.city)}, ${esc(c.state)}</p></a>`).join("")}</div>` : ""}
-<div class="note blue mt-2">${I("info")}<span>Dates, pattern and eligibility can change each year. Always confirm on the official website. Edumentor keeps families updated during counselling.</span></div>
+<div class="note blue mt-2">${I("info")}<span>Dates, pattern and eligibility can change each year. Always confirm on the official website. Edumentor360 keeps families updated during counselling.</span></div>
 </div><aside class="aside-sticky"><div class="lead-card">${leadForm("aside-form", { title: `${e.name} counselling help`, sub: "Score-wise college list & counselling strategy. Free.", course })}</div></aside></div></section>
 ${daBanner(course, medical)}
 ${faqBlock(faqs)}${ctaBand(course)}`;
@@ -563,7 +564,7 @@ function buildStatic() {
 <div class="grid g2">
 <a class="card" href="${tel}"><span class="ic-tile sm" style="background:#1d4ed8">${I("phone")}</span><h3>Call us</h3><p>${esc(C.phone)}</p></a>
 <a class="card" href="${wa()}" target="_blank" rel="noopener"><span class="ic-tile sm" style="background:#16a34a">${I("whatsapp")}</span><h3>WhatsApp</h3><p>Chat with a mentor</p></a>
-<a class="card" href="mailto:${esc(C.email)}"><span class="ic-tile sm" style="background:#7c3aed">${I("mail")}</span><h3>Email</h3><p>${esc(C.email)}</p></a>
+${C.email ? `<a class="card" href="mailto:${esc(C.email)}"><span class="ic-tile sm" style="background:#7c3aed">${I("mail")}</span><h3>Email</h3><p>${esc(C.email)}</p></a>` : ""}
 <div class="card"><span class="ic-tile sm" style="background:#d97706">${I("pin")}</span><h3>Office</h3><p>${esc(C.address)}<br>${esc(C.hours)}</p></div>
 </div>
 <div class="mt-2" style="border-radius:16px;overflow:hidden;border:1px solid var(--line)"><iframe title="Office location map" src="https://www.google.com/maps?q=${encodeURIComponent(C.address)}&output=embed" width="100%" height="320" style="border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
@@ -574,7 +575,7 @@ function buildStatic() {
   const go = C.grievanceOfficer || {};
   legal("privacy-policy.html", "Privacy Policy", `<p><b>Last updated:</b> ${new Date().toISOString().slice(0, 10)}</p>
 <p>This policy explains what personal data ${esc(org)} ("${esc(C.brand)}", "we") collects through ${esc(C.domain.replace(/^https?:\/\//, ""))}, our advertisements and our lead forms (including Google and Meta/Facebook/Instagram lead forms), why we collect it, and the choices you have. It is written to follow India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the Information Technology Act, 2000 and its rules.</p>
-<h2>1. Who we are</h2><p>${esc(org)} provides education counselling and college admission guidance. Address: ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>
+<h2>1. Who we are</h2><p>${esc(org)} provides education counselling and college admission guidance. Address: ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: ${mailLink}.</p>
 <h2>2. What we collect</h2><ul>
 <li><b>Details you give us:</b> name, mobile number, email (optional), city, the course you're interested in, whether you are a student or parent, and anything you write in a message or feedback form.</li>
 <li><b>Ad and visit information:</b> the page you were on, the page you first landed on, the referring website, and campaign tags such as UTM parameters, Google click ID (gclid) and Meta click ID (fbclid).</li>
@@ -599,10 +600,10 @@ function buildStatic() {
 <li>A college or university, only when you ask us to help you apply there, and only the details needed for that application.</li>
 <li>Authorities, when required by law.</li></ul>
 <h2>7. How long we keep it</h2><p>We keep enquiry data for up to 24 months after our last contact with you, or less if you ask us to delete it, unless the law requires us to keep it longer. Data is stored in access-controlled systems, and only our team members who need it can see it.</p>
-<h2>8. Your rights</h2><p>You can ask us to: see the data we hold about you; correct or update it; delete it; or stop contacting you. You can also withdraw your consent at any time. Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or reply "STOP" to any of our WhatsApp messages. We will respond within 30 days.</p>
-<h2>9. Grievance officer</h2><p>If you have a concern about how we handle your data, contact our Grievance Officer${go.name ? `, <b>${esc(go.name)}</b>` : ""}, at <a href="mailto:${esc(go.email || C.email)}">${esc(go.email || C.email)}</a> or ${esc(C.phone)}. If you are not satisfied with our response, you may approach the Data Protection Board of India.</p>
+<h2>8. Your rights</h2><p>You can ask us to: see the data we hold about you; correct or update it; delete it; or stop contacting you. You can also withdraw your consent at any time. Write to ${mailLink} or reply "STOP" to any of our WhatsApp messages. We will respond within 30 days.</p>
+<h2>9. Grievance officer</h2><p>If you have a concern about how we handle your data, contact our Grievance Officer${go.name ? `, <b>${esc(go.name)}</b>` : ""}, at ${(go.email || C.email) ? `<a href="mailto:${esc(go.email || C.email)}">${esc(go.email || C.email)}</a> or ` : ""}${esc(C.phone)}. If you are not satisfied with our response, you may approach the Data Protection Board of India.</p>
 <h2>10. Changes to this policy</h2><p>We may update this policy from time to time. The latest version will always be on this page with its "last updated" date.</p>
-<h2>11. Contact</h2><p>${esc(org)}, ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>`);
+<h2>11. Contact</h2><p>${esc(org)}, ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: ${mailLink}.</p>`);
   legal("terms.html", "Terms & Disclaimer", `<h2>Nature of service</h2><p>${esc(C.brand)} provides education counselling and admission guidance. We are not a university, college or examination body, and we are not their official representative unless explicitly stated.</p>
 <h2>No guarantee of admission</h2><p>Admission decisions are made solely by institutions and the authorities concerned, under applicable eligibility rules and regulations, including NEET for medical and dental courses. We do not guarantee admission to any course or college.</p>
 <h2>Fees</h2><p>Institution fees are paid directly to the institution against an official receipt. Any counselling service fee charged by ${esc(C.brand)} will be communicated in writing before services begin.</p>
@@ -628,9 +629,9 @@ function buildStatic() {
 <div class="form-success" role="status"><div class="ok">${I("check")}</div><h3>Thank you for taking the time.</h3><p>We read every response. If you left your number and something needs fixing, we'll call you.</p><a class="btn btn-ghost" href="index.html">Back to home</a></div>
 </div></div></section>` });
 
-  page("thank-you.html", { title: "Thank You – We'll Call You Shortly", description: "Thank you for contacting Edumentor.", noindex: true, noPopup: true,
-    body: `<section class="section"><div class="container center" style="max-width:720px"><div class="form-success" style="display:block"><div class="ok">${I("check")}</div><h1>Thank you! Your request is received.</h1><p class="lead" style="margin:0 auto 24px">An Edumentor admission mentor will call you shortly${C.hours ? ` (${esc(C.hours)})` : ""}. Keep your marks card and entrance scores handy.</p>
-<div class="btn-row" style="justify-content:center"><a class="btn btn-wa" href="${wa("Hi Edumentor, I just submitted my details on your website.")}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp us now</a><a class="btn btn-ghost" href="after-12th.html">Explore courses</a></div></div></div></section>
+  page("thank-you.html", { title: "Thank You – We'll Call You Shortly", description: "Thank you for contacting Edumentor360.", noindex: true, noPopup: true,
+    body: `<section class="section"><div class="container center" style="max-width:720px"><div class="form-success" style="display:block"><div class="ok">${I("check")}</div><h1>Thank you! Your request is received.</h1><p class="lead" style="margin:0 auto 24px">An Edumentor360 admission mentor will call you shortly${C.hours ? ` (${esc(C.hours)})` : ""}. Keep your marks card and entrance scores handy.</p>
+<div class="btn-row" style="justify-content:center"><a class="btn btn-wa" href="${wa("Hi Edumentor360, I just submitted my details on your website.")}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp us now</a><a class="btn btn-ghost" href="after-12th.html">Explore courses</a></div></div></div></section>
 ${collegeBand("engineering")}${collegeBand("medical", { reverse: true })}` });
 
   page("404.html", { title: "Page not found", description: "Page not found.", noindex: true, body: `<section class="section"><div class="container center"><h1>Page not found</h1><p class="lead" style="margin:0 auto 24px">The page you're looking for doesn't exist. Let's get you back on track.</p><div class="btn-row" style="justify-content:center"><a class="btn btn-blue" href="index.html">Go home</a><a class="btn btn-ghost" href="after-12th.html">Courses after 12th</a></div></div></section>` });
@@ -641,11 +642,11 @@ function buildLanding({ file, course, h1, lead, group, points, faqs, medical }) 
   const body = `<section class="hero" style="padding-top:36px"><div class="container hero-grid">
 <div><span class="eyebrow">${I("award")} Admissions ${ac} · Limited counselling slots</span><h1>${h1}</h1><p class="lead">${esc(lead)}</p>
 ${checks(points)}
-<div class="btn-row mt-2"><a class="btn btn-blue" href="${tel}">${I("phone")} ${esc(C.phone)}</a><a class="btn btn-wa" href="${wa(`Hi Edumentor, I need ${course} admission guidance.`)}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp</a></div></div>
+<div class="btn-row mt-2"><a class="btn btn-blue" href="${tel}">${I("phone")} ${esc(C.phone)}</a><a class="btn btn-wa" href="${wa(`Hi Edumentor360, I need ${course} admission guidance.`)}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp</a></div></div>
 <div class="lead-card">${leadForm("lp-form", { title: "Get Free Admission Guidance", sub: "A mentor will call you within a few working hours.", course, cta: "Get My College Options" })}</div>
 </div></section>
 ${collegeBand(group, { title: "Colleges our mentors guide students into" })}
-<section class="section"><div class="container"><div class="section-head center"><h2>How Edumentor helps</h2></div><div class="process">${["A free call with a mentor", "We look at marks, scores and budget", "You get a realistic shortlist", "We help with counselling and forms", "We stay with you until joining day"].map((t, i) => `<div class="card"><span class="num">${i + 1}</span><h3 class="mt-1">${t}</h3></div>`).join("")}</div>
+<section class="section"><div class="container"><div class="section-head center"><h2>How Edumentor360 helps</h2></div><div class="process">${["A free call with a mentor", "We look at marks, scores and budget", "You get a realistic shortlist", "We help with counselling and forms", "We stay with you until joining day"].map((t, i) => `<div class="card"><span class="num">${i + 1}</span><h3 class="mt-1">${t}</h3></div>`).join("")}</div>
 <div class="note mt-2">${I("shield")}<span>${medical ? "All MBBS/BDS/MD/MS seats in India, including management and NRI quota, require NEET qualification and are allotted through official counselling. We do not sell seats; we guide you through the legitimate process." : "We do not promise guaranteed seats. Admissions follow each college's eligibility and regulatory norms. Fees are paid directly to the college."}</span></div></div></section>
 ${faqBlock(faqs)}`;
   page(file, { title: h1.replace(/<[^>]+>/g, ""), description: lead, body, lp: true, noindex: true, noPopup: true, course, schema: [faqSchema(faqs)] });
@@ -663,9 +664,9 @@ Object.values(branches).forEach(buildBranch);
 colleges.forEach(buildCollege); buildCollegesIndex();
 Object.entries(exams).forEach(([k, e]) => buildExam(k, e)); buildExamsIndex();
 buildStatic();
-buildLanding({ file: "admission-engineering.html", course: COURSE_OPTIONS[0], group: "engineering", h1: `B.Tech Admission ${ac}: Get Into a Reputed Engineering College`, lead: "Low JEE or CET rank? Confused between COMEDK, management quota and university exams? Get a free, personalised college plan from an Edumentor mentor.", points: ["CSE, AI & ML, ECE and all branches", "COMEDK, KCET, JEE & management quota guidance", "Top colleges in Bengaluru, Manipal, Vellore, Chennai & more", "Transparent process with fees paid to the college"], faqs: courses.engineering.faqs });
-buildLanding({ file: "admission-mbbs.html", course: "MBBS", group: "medical", medical: true, h1: `MBBS Admission ${ac}: NEET Counselling & College Guidance`, lead: "Qualified NEET but unsure about counselling, deemed universities or management quota? Get a free, score-wise MBBS college plan from an Edumentor mentor.", points: ["MCC & state counselling strategy", "Private, deemed & management / NRI quota guidance", "Score-wise realistic college list", "100% legal, transparent process"], faqs: courses.mbbs.faqs });
-buildLanding({ file: "admission-mba.html", course: COURSE_OPTIONS[8], group: "management", h1: `MBA / BBA Admission ${ac} in Reputed B-Schools`, lead: "Get into a reputed business school even without a top CAT percentile. Free profile evaluation and college shortlist from an Edumentor mentor.", points: ["MBA, PGDM, BBA & integrated programmes", "CAT, NMAT, SNAP, CMAT & direct admission routes", "Top universities in Bengaluru, Pune, Mumbai & NCR", "Profile, GD-PI & application guidance"], faqs: courses.mba.faqs });
+buildLanding({ file: "admission-engineering.html", course: COURSE_OPTIONS[0], group: "engineering", h1: `B.Tech Admission ${ac}: Get Into a Reputed Engineering College`, lead: "Low JEE or CET rank? Confused between COMEDK, management quota and university exams? Get a free, personalised college plan from an Edumentor360 mentor.", points: ["CSE, AI & ML, ECE and all branches", "COMEDK, KCET, JEE & management quota guidance", "Top colleges in Bengaluru, Manipal, Vellore, Chennai & more", "Transparent process with fees paid to the college"], faqs: courses.engineering.faqs });
+buildLanding({ file: "admission-mbbs.html", course: "MBBS", group: "medical", medical: true, h1: `MBBS Admission ${ac}: NEET Counselling & College Guidance`, lead: "Qualified NEET but unsure about counselling, deemed universities or management quota? Get a free, score-wise MBBS college plan from an Edumentor360 mentor.", points: ["MCC & state counselling strategy", "Private, deemed & management / NRI quota guidance", "Score-wise realistic college list", "100% legal, transparent process"], faqs: courses.mbbs.faqs });
+buildLanding({ file: "admission-mba.html", course: COURSE_OPTIONS[8], group: "management", h1: `MBA / BBA Admission ${ac} in Reputed B-Schools`, lead: "Get into a reputed business school even without a top CAT percentile. Free profile evaluation and college shortlist from an Edumentor360 mentor.", points: ["MBA, PGDM, BBA & integrated programmes", "CAT, NMAT, SNAP, CMAT & direct admission routes", "Top universities in Bengaluru, Pune, Mumbai & NCR", "Profile, GD-PI & application guidance"], faqs: courses.mba.faqs });
 
 // sitemap, robots, llms.txt
 const today = new Date().toISOString().slice(0, 10);

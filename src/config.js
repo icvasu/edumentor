@@ -7,15 +7,15 @@
 // ============================================================
 
 module.exports = {
-  brand: "Edumentor",
+  brand: "Edumentor360",
   tagline: "Mentorship that gets students into the right college",
-  domain: "https://www.edumentor.in", // TODO: your real domain (no trailing slash)
+  domain: "https://edumentor360.rv-direct.workers.dev", // TODO: switch to your GoDaddy domain once it is connected
 
   // ---- Contact (shown on every page — must be real) ----
-  phone: "+91 90000 00000",            // TODO
-  phoneRaw: "+919000000000",           // TODO: same number, no spaces
-  whatsapp: "919000000000",            // TODO: country code + number, digits only
-  email: "admissions@edumentor.in",    // TODO
+  phone: "+91 95182 47644",
+  phoneRaw: "+919518247644",
+  whatsapp: "919518247644",          // assumed same as phone; change if WhatsApp is on another number
+  email: "",                           // TODO: new email coming; hidden on the site while empty
   address: "Office address, Area, City, State – PIN", // TODO: full office address (builds trust + Google Business Profile)
   city: "Bengaluru",                   // TODO: your main city
   hours: "Mon–Sat, 9:30 AM – 7:30 PM",
@@ -44,8 +44,8 @@ module.exports = {
   googleSiteVerification: "", // Search Console HTML-tag token
 
   // ---- A short note from the team, shown on the home page. Write it in your own words. ----
-  teamNote: "Every family we speak to gets the same thing from us: a straight answer about their options, even when it isn't what they hoped to hear. If we think a college isn't worth the fees, we'll say so.", // TODO: rewrite in your own words, e.g. why you started Edumentor
-  teamSignoff: "Team Edumentor",
+  teamNote: "Every family we speak to gets the same thing from us: a straight answer about their options, even when it isn't what they hoped to hear. If we think a college isn't worth the fees, we'll say so.", // TODO: rewrite in your own words, e.g. why you started Edumentor360
+  teamSignoff: "Team Edumentor360",
   // ---- Real photos make the biggest difference to trust. Put files in src/assets/img/ and set paths like "assets/img/team.jpg" ----
   photos: { hero: "", office: "" },
 
@@ -57,7 +57,7 @@ module.exports = {
   ],
 
   // ---- Legal (shown in the Privacy Policy, needed for Google & Meta ads) ----
-  legalName: "",                 // TODO: registered business name, e.g. "Edumentor Education Services LLP"
+  legalName: "",                 // TODO: registered business name, e.g. "Edumentor360 Education Services LLP"
   grievanceOfficer: { name: "", email: "" }, // TODO: person who handles data/privacy complaints (DPDP Act)
 
   // ---- Reviews ----

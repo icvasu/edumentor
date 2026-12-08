@@ -1,4 +1,4 @@
-# Edumentor: SEO, Google Ads and Meta Ads Playbook
+# Edumentor360: SEO, Google Ads and Meta Ads Playbook
 
 ## 1. What is already built into the site
 | Area | What the site does |
