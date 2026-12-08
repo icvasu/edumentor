@@ -509,3 +509,26 @@ a.card:hover,.ccard:hover{transform:none;box-shadow:var(--shadow-lg)}
 .utab.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .upost h1{font-size:clamp(1.8rem,3.6vw,2.6rem);max-width:900px}
 .upost-img{width:100%;border-radius:var(--radius);margin:0 0 20px}
+.cphoto{margin:0;border-radius:var(--radius);overflow:hidden;background:#132d52}
+.cphoto img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.cphoto figcaption{font-size:.75rem;color:#9fb3d4;padding:6px 10px}
+.cphoto figcaption a{color:#cbd6ea}
+table.glance th{width:34%;text-transform:none;letter-spacing:0;font-size:.9rem;background:var(--bg-soft)}
+table.glance{min-width:0}
+.sources{font-size:.85rem;padding-left:18px}.sources a{overflow-wrap:anywhere}
+.hook-card{display:block;background:var(--navy);color:#cbd6ea;border-radius:var(--radius);padding:22px 24px;text-decoration:none!important}
+.hook-card b{display:block;color:#fff;font-family:"Outfit",var(--font);font-size:1.2rem;margin-bottom:4px}
+.hook-card span{color:#fbbf24;font-weight:600}
+.ccard-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+/* nav: never wrap labels on laptops */
+.nav > a,.nav .dd > button,.header-cta{white-space:nowrap}
+@media (min-width:1021px) and (max-width:1300px){.nav > a,.nav .dd > button{padding:10px 8px;font-size:.92rem}.header-cta{padding:8px 12px}}
+/* college photo with badge fallback */
+.cphoto{position:relative;min-height:220px}
+.cphoto-mono{position:absolute;inset:0 0 28px;display:grid;place-items:center;color:#fff;font-family:"Outfit",var(--font);font-weight:800;font-size:2.4rem}
+.cphoto img{position:relative}
+/* reveal: content is always visible (ad reviewers and crawlers screenshot without scrolling); only a gentle slide */
+.rv{opacity:1;transform:translateY(10px)}
+@media (min-width:1021px) and (max-width:1240px){.nav > a.nav-opt{display:none}}
+.lp-call{display:none}@media (max-width:400px){.lp-num{display:none}.lp-call{display:inline}}
+.checks.cols-2{display:block;columns:2;column-gap:28px}.checks.cols-2 li{break-inside:avoid;margin-bottom:10px}@media (max-width:640px){.checks.cols-2{columns:1}}

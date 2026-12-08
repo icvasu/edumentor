@@ -8,6 +8,11 @@ const courses = require("./data/courses");
 const branches = require("./data/branches");
 const exams = require("./data/exams");
 const colleges = require("./data/colleges");
+// Detailed Karnataka data: enrich existing colleges by slug, add the new ones.
+for (const k of require("./data/colleges-ka")) { const ex = colleges.find((c) => c.slug === k.slug); if (ex) Object.assign(ex, k); else colleges.push(k); }
+// Featured engineering colleges first (cards, banners and lists)
+const FEATURED = ["rv-college-of-engineering", "bms-college-of-engineering", "ramaiah-institute-of-technology", "nitte-meenakshi-institute-of-technology"];
+colleges.sort((a, b) => (FEATURED.indexOf(a.slug) + 1 || 99) - (FEATURED.indexOf(b.slug) + 1 || 99));
 
 const OUT = path.join(__dirname, "..", "dist");
 const YEAR = new Date().getFullYear();
@@ -135,7 +140,7 @@ const orgSchema = {
 };
 
 function header(lp) {
-  if (lp) return `<header class="header lp-header"><div class="container"><a class="logo" href="index.html"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}<small>Admission Mentors</small></span></a><a class="btn btn-blue btn-sm" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div></header>`;
+  if (lp) return `<header class="header lp-header"><div class="container"><a class="logo" href="index.html"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}<small>Admission Mentors</small></span></a><a class="btn btn-blue btn-sm" href="${tel}">${I("phone")} <span class="lp-num">${esc(C.phone)}</span><span class="lp-call">Call</span></a></div></header>`;
   const streamLinks = Object.values(streams).map((s) => `<a href="${s.slug}.html"><span class="dd-ic" style="background:${s.color}">${I(s.icon)}</span><span>${esc(s.name)}<small>${esc(s.full)}</small></span></a>`).join("");
   const popular = ["engineering", "mbbs", "md-ms", "bba", "mba", "law", "design"].map((k) => courses[k]).map((c) => `<a href="${c.slug}.html"><span class="dd-ic" style="background:${c.color}">${I(c.icon)}</span><span>${esc(c.name)}<small>${esc(c.full)}</small></span></a>`).join("");
   return `<div class="topbar"><div class="container"><div class="tb-items"><span>${I("phone")} <a href="${tel}">${esc(C.phone)}</a></span>${C.email ? `<span class="tb-hide">${I("mail")} ${mailLink}</span>` : ""}<span class="tb-hide">${I("clock")} ${esc(C.hours)}</span></div><span class="tb-hide">Counselling rounds move fast. One missed date can cost a seat. <a href="#" data-open-lead><b>Get the dates</b></a></span></div></div>
@@ -145,7 +150,7 @@ function header(lp) {
   <a href="after-10th.html">After 10th</a><a href="after-12th.html">After 12th</a>
   <div class="dd"><button aria-haspopup="true">Streams ${I("chevron")}</button><div class="dd-menu">${streamLinks}</div></div>
   <div class="dd"><button aria-haspopup="true">Courses ${I("chevron")}</button><div class="dd-menu">${popular}<a href="after-12th.html"><span class="dd-ic" style="background:#334155">${I("search")}</span><span>All courses<small>Every option after 12th</small></span></a></div></div>
-  <a href="exams.html">Exams</a><a href="colleges.html">Colleges</a><a href="updates.html">News</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+  <a href="exams.html">Exams</a><a href="colleges.html">Colleges</a><a href="updates.html">News</a><a class="nav-opt" href="about.html">About</a><a class="nav-opt" href="contact.html">Contact</a>
   <button class="btn btn-primary btn-sm header-cta" data-open-lead>Free Counselling</button>
 </nav>
 <button class="menu-btn" aria-label="Open menu" aria-expanded="false">${I("menu")}</button>
@@ -288,7 +293,7 @@ ${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="Edumentor360
 </div></section>
 
 <section class="hooks-strip"><div class="container hooks">
-<a class="hook" href="engineering.html"><b>Low JEE or CET rank?</b><span>COMEDK, university tests and management quota still open good doors.</span></a>
+<a class="hook" href="comedk-colleges.html"><b>Low JEE or CET rank?</b><span>See the top COMEDK colleges and the routes still open to you.</span></a>
 <a class="hook" href="mbbs.html"><b>NEET score below the government cut-off?</b><span>Deemed, private and later-round seats exist. All need a NEET qualifying score.</span></a>
 <a class="hook" href="after-10th.html"><b>Confused after Class 10?</b><span>Pick a stream that keeps the right doors open for later.</span></a>
 <a class="hook" href="mba.html"><b>No top CAT percentile?</b><span>Good B-schools also admit through NMAT, SNAP, CMAT and their own process.</span></a>
@@ -427,6 +432,7 @@ ${group ? collegeBand(group, { title: `Top ${c.name} colleges we recommend` }) :
 ${group ? collegeBand(group, { title: `Best colleges for ${c.name}`, reverse: true, sub: "Tap a college for full details: courses, admission routes, approvals and highlights." }) : ""}
 <section class="section"><div class="container"><div class="section-head"><span class="eyebrow">${I("briefcase")} Careers</span><h2>Career paths after ${esc(c.name)}</h2></div>${careers}</div></section>
 ${c.exams.length ? `<section class="section soft"><div class="container"><div class="section-head"><span class="eyebrow">${I("file")} Entrance exams</span><h2>Entrance exams for ${esc(c.name)}</h2></div>${examChips(c.exams)}</div></section>` : ""}
+${c.slug === "engineering" ? `<section class="section" style="padding-bottom:0"><div class="container"><a class="hook-card" href="comedk-colleges.html"><b>Top COMEDK colleges ${YEAR + 1}, ranked by NIRF</b><span>RVCE, BMSCE, MS Ramaiah and more, with COMEDK codes, NAAC grades and branches →</span></a></div></section>` : ""}
 ${daBanner(courseOption[c.slug] || "", medical)}
 ${faqBlock(c.faqs, `${c.name} – frequently asked questions`)}
 ${group ? collegeBand(group, { title: `Still deciding? Explore these ${groupLabel[group].toLowerCase()} colleges` }) : ""}
@@ -471,34 +477,45 @@ function buildCollege(c) {
     [`How can I get admission to ${c.name}?`, `Admission routes include: ${c.routes.join("; ")}. Exact rules, cut-offs and seat availability change every year. Edumentor360 helps you understand the eligible route for your profile.`],
     [`Which entrance exams does ${c.short} accept?`, `${c.short} admissions use ${c.exams.map((e) => exams[e].name).join(", ")} as applicable for the programme.`],
     [`What is the fee at ${c.short}?`, `Fees depend on the programme, quota and year, and are revised by the institution or the fee regulatory authority. Request the latest fee structure from our counsellor; all fees are paid directly to the institution.`],
-    [`Where is ${c.name} located?`, `${c.name} is located in ${c.city}, ${c.state}.`],
+    [`Where is ${c.name} located?`, `${c.name} is located at ${c.address || `${c.city}, ${c.state}`}.`],
+    ...(c.comedkCode ? [[`What is the COMEDK college code of ${c.short}?`, `The COMEDK UGET college code for ${c.name} is ${c.comedkCode}. You need it while filling choices during COMEDK counselling.`]] : []),
+    ...(c.notComedk ? [[`Does ${c.short} accept COMEDK or KCET?`, c.note]] : []),
+    ...(c.nirf ? [[`What is the NIRF ranking of ${c.short}?`, `${c.name}: ${c.nirf} (engineering category).`]] : []),
   ];
   const related = byGroup(c.group).filter((x) => x.slug !== c.slug);
   const body = `<section class="page-hero"><div class="container">${crumbs([["Colleges", "colleges.html"], [groupLabel[c.group], `colleges.html#${c.group}`], [c.short]])}
 <div class="ph-grid"><div><span class="eyebrow gold">${I("building")} ${esc(groupLabel[c.group])} college · ${esc(c.city)}</span><h1>${esc(c.name)}, ${esc(c.city)}: Courses, Admission ${ac} &amp; Highlights</h1><p class="lead">${esc(c.about.split(". ")[0])}.</p>
 <div class="btn-row mt-2"><button class="btn btn-primary" data-open-lead data-course="${esc(course)}">Get fees &amp; admission details</button><a class="btn btn-white" href="${tel}">${I("phone")} Call counsellor</a></div></div>
-<div style="display:flex;justify-content:flex-end"><span class="ph-badge grp-${c.group}" style="width:120px;height:120px;font-size:1.5rem;font-weight:800">${esc(mono(c))}</span></div></div>
+${c.image ? `<figure class="cphoto grp-${c.group}"><span class="cphoto-mono">${esc(mono(c))}</span><img src="${esc(c.image.url)}" alt="${esc(c.name)} campus" loading="eager" onerror="this.nextElementSibling.remove();this.remove()"><figcaption>Photo: ${esc(c.image.credit)}, <a href="${esc(c.image.page)}" target="_blank" rel="noopener nofollow">${esc(c.image.license)}</a>, via Wikimedia Commons</figcaption></figure>` : `<div style="display:flex;justify-content:flex-end"><span class="ph-badge grp-${c.group}" style="width:120px;height:120px;font-size:1.5rem;font-weight:800">${esc(mono(c))}</span></div>`}</div>
 <div class="facts"><div class="fact"><small>Location</small><b>${esc(c.city)}, ${esc(c.state)}</b></div><div class="fact"><small>Established</small><b>${esc(c.est)}</b></div><div class="fact"><small>Type</small><b>${esc(c.type)}</b></div><div class="fact"><small>Affiliation</small><b>${esc(c.affiliation)}</b></div></div>
 </div></section>
 <section class="section"><div class="container with-aside"><div class="prose">
 <h2>About ${esc(c.name)}</h2><p>${esc(c.about)}</p>
+${c.note ? `<div class="note blue">${I("info")}<span>${esc(c.note)}</span></div>` : ""}
+${c.nirf || c.naac || c.address ? `<h2>${esc(c.short)} at a glance</h2><div class="table-wrap"><table class="glance"><tbody>${[
+  ["Established", c.est], ["Address", c.address || `${c.city}, ${c.state}`], ["Type", c.type], ["Affiliation", c.affiliation],
+  ["NIRF ranking", c.nirf], ["NAAC grade", c.naac ? `${c.naac} (as stated by the institute)` : ""],
+  ["COMEDK", c.notComedk ? "Not in COMEDK (admission through NUCAT)" : c.comedkCode ? `Yes, college code ${c.comedkCode}` : (c.routes || []).some((r) => /COMEDK/.test(r)) ? "Yes" : ""],
+  ["Hostel", c.hostel],
+].filter(([, v]) => v).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>` : ""}
 <h2>Why students choose ${esc(c.short)}</h2>${checks(c.highlights)}
-<h2>Courses offered</h2><div>${c.courses.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>
+<h2>${c.group === "engineering" ? `B.E. / B.Tech branches at ${esc(c.short)}` : "Courses offered"}</h2>${c.sources ? checks(c.courses, "cols-2") : `<div>${c.courses.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>`}
 <h2>Admission routes ${ac}</h2>${checks(c.routes)}
 <h3 class="mt-2">Entrance exams accepted</h3>${examChips(c.exams)}
 <h2>Approvals &amp; accreditation</h2>${checks(c.approvals)}
 <h2>Fees, cut-offs &amp; seat availability</h2>
 <div class="note">${I("rupee")}<span>Fees and cut-offs change every year and differ by quota (government, COMEDK/MCC, management and NRI). <b>Request the latest ${ac} fee structure and seat status</b> from our counsellor. All fees are paid directly to the college against an official receipt.</span></div>
 <div class="btn-row mt-2"><button class="btn btn-blue" data-open-lead data-course="${esc(course)}">Request latest fees</button><a class="btn btn-ghost" href="${esc(c.site)}" target="_blank" rel="noopener nofollow">Official website ↗</a></div>
-<p class="mt-2" style="font-size:.85rem;color:var(--muted)">Information is compiled from the institution's public sources for guidance only. Please verify current details on the official website. ${esc(C.brand)} is not the official representative of ${esc(c.name)}.</p>
+${c.sources ? `<h2>Sources</h2><ul class="sources">${c.sources.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 70))}</a></li>`).join("")}</ul>` : ""}
+<p class="mt-2" style="font-size:.85rem;color:var(--muted)">Updated ${UPDATED}. Information is compiled from the institution's public sources for guidance only. Please verify current details on the official website. ${esc(C.brand)} is not the official representative of ${esc(c.name)}.</p>
 </div><aside class="aside-sticky"><div class="lead-card">${leadForm("aside-form", { title: `Admission help for ${c.short}`, sub: "Check eligibility, routes, fees & documents. Free.", course })}</div></aside></div></section>
 ${daBanner(course, c.group === "medical")}
 ${faqBlock(faqs, `${c.short} – FAQs`)}
 <section class="college-band"><div class="container"><div class="band-head"><h2>Similar colleges you may like</h2></div></div><div class="marquee" style="--dur:${related.length * 7}s"><div class="marquee-track">${related.map(collegeCard).join("")}<div style="display:contents" aria-hidden="true">${related.map(collegeCard).join("").replace(/<a /g, '<a tabindex="-1" ')}</div></div></div></section>
 ${ctaBand(course)}`;
   const schema = [faqSchema(faqs), crumbSchema([["Colleges", "colleges.html"], [c.short]], `college-${c.slug}.html`),
-    { "@context": "https://schema.org", "@type": "CollegeOrUniversity", name: c.name, alternateName: c.short, url: c.site, foundingDate: c.est.slice(0, 4), address: { "@type": "PostalAddress", addressLocality: c.city, addressRegion: c.state, addressCountry: "IN" } }];
-  page(`college-${c.slug}.html`, { title: [`${c.short} ${c.city.replace(/\s*\(.*\)/, "").split(",").pop().trim()} Admission ${ac}: Courses & Fees`, `${c.short} ${c.city.replace(/\s*\(.*\)/, "").split(",").pop().trim()} Admission ${ac}`, `${c.short} Admission ${ac}`], description: `${c.name}, ${c.city}: courses, admission routes (${c.exams.map((e) => exams[e].name).join(", ")}), approvals and highlights. Get the latest fees & admission help from ${C.brand}.`, body, schema, course });
+    { "@context": "https://schema.org", "@type": "CollegeOrUniversity", name: c.name, alternateName: c.short, url: c.site, foundingDate: c.est.slice(0, 4), address: { "@type": "PostalAddress", ...(c.address ? { streetAddress: c.address } : {}), addressLocality: c.city, addressRegion: c.state, addressCountry: "IN" }, ...(c.image ? { image: c.image.url } : {}), sameAs: [c.site] }];
+  page(`college-${c.slug}.html`, { title: [`${c.short} ${c.city.replace(/\s*\(.*\)/, "").split(",").pop().trim()} Admission ${ac}: Courses & Fees`, `${c.short} ${c.city.replace(/\s*\(.*\)/, "").split(",").pop().trim()} Admission ${ac}`, `${c.short} Admission ${ac}`], description: `${c.name}, ${c.city}${c.nirf ? ` (${c.nirf.split(" (")[0]})` : ""}: branches, admission routes, ${c.comedkCode ? `COMEDK code ${c.comedkCode.split(" ")[0]}, ` : ""}approvals and highlights. Get the latest fees & admission help from ${C.brand}.`, body, schema, course });
 }
 
 function buildCollegesIndex() {
@@ -507,6 +524,41 @@ ${["engineering", "medical", "management"].map((g, i) => `<section class="sectio
 <div class="grid g3" style="justify-items:stretch">${byGroup(g).map((c) => collegeCard(c).replace('class="ccard"', 'class="ccard" style="width:auto"')).join("")}</div></div></section>`).join("")}
 ${daBanner()}${ctaBand()}`;
   page("colleges.html", { title: ["Top Engineering, MBBS & Management Colleges", "Top Colleges for Admission"], description: "Explore top engineering, medical and management colleges recommended by Edumentor360: courses, admission routes, entrance exams and highlights. Free admission counselling.", body, schema: [crumbSchema([["Colleges"]], "colleges.html"), { "@context": "https://schema.org", "@type": "ItemList", itemListElement: colleges.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`college-${c.slug}.html`), name: c.name })) }] });
+}
+
+// ===== TOP COMEDK COLLEGES =====
+function buildComedk() {
+  const list = colleges.filter((c) => c.nirfRank && !c.notComedk && (c.routes || []).some((r) => /COMEDK/.test(r))).sort((a, b) => a.nirfRank - b.nirfRank);
+  const rows = list.map((c, i) => `<tr><td>${i + 1}</td><td><a href="college-${c.slug}.html"><b>${esc(c.name)}</b></a><br><small>${esc(c.city)} · Est. ${esc(c.est)}</small></td><td>${esc(c.nirf.replace("NIRF 2025: ", "").split(" (")[0])}</td><td>${esc(c.comedkCode ? c.comedkCode.split(" (")[0] : "Yes")}</td><td>${esc(c.naac || "–")}</td></tr>`).join("");
+  const cards = list.map((c, i) => `<a class="ccard" style="width:auto" href="college-${c.slug}.html">
+  <div class="ccard-top grp-engineering">${c.image ? `<img class="ccard-img" src="${esc(c.image.url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="mono">#${i + 1}</span><span class="city">${I("pin")} ${esc(c.city)}</span></div>
+  <div class="ccard-body"><h3>${esc(c.name)}</h3><p>${esc(c.nirf.split(" (")[0])}${c.naac ? ` · NAAC ${esc(c.naac.split(" (")[0])}` : ""}</p><div><span class="tag">COMEDK ${esc(c.comedkCode ? c.comedkCode.split(" (")[0] : "")}</span><span class="tag">KCET</span></div><span class="more">Branches, admission &amp; details ${I("arrow")}</span></div></a>`).join("");
+  const faqs = [
+    ["Which is the best COMEDK college?", `By NIRF 2025 engineering ranking, ${list[0].name} (${list[0].nirf.replace("NIRF 2025: ", "")}) is the highest-ranked college that admits through COMEDK UGET, followed by ${list.slice(1, 3).map((c) => c.short).join(" and ")}. The right choice also depends on the branch, your rank and the fee you can manage.`],
+    ["Is RVCE in COMEDK?", "Yes. R.V. College of Engineering fills part of its B.E. seats through COMEDK UGET, along with KCET and management quota seats."],
+    ["Is NMIT still in COMEDK?", "No. From October 2024, Nitte Meenakshi Institute of Technology became part of NITTE (Deemed to be University). Its B.Tech admissions now run through NUCAT, not COMEDK or KCET."],
+    ["Is PES University in COMEDK?", "No. PES University admits B.Tech students through KCET counselling, its own PESU quota (based on JEE Main or KCET scores) and management quota."],
+    ["What COMEDK rank do I need for CSE in a top college?", "Closing ranks change every year and differ by branch and round. CSE in the top colleges closes far earlier than core branches. Share your rank with us for a realistic, college-by-college list based on the latest official cut-offs."],
+    ["Can I get a top COMEDK college through management quota?", "Private colleges in Karnataka have management quota seats with separate fees. We explain how it works for each college, what it costs, and whether it is worth it compared with your COMEDK options."],
+  ];
+  const body = `${pageHero({ crumbItems: [["Engineering", "engineering.html"], ["Top COMEDK colleges"]], eyebrow: "COMEDK UGET " + (YEAR + 1), h1: `Top COMEDK Colleges ${YEAR + 1}: Ranked by NIRF`, lead: "The private engineering colleges that admit through COMEDK UGET, ranked by the official NIRF 2025 engineering ranking, with COMEDK codes, NAAC grades and branches.", icon: "award", color: "#1d4ed8", course: COURSE_OPTIONS[0] })}
+<section class="section"><div class="container with-aside"><div class="prose">
+<h2>The list at a glance</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>College</th><th>NIRF 2025</th><th>COMEDK code</th><th>NAAC</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p style="font-size:.88rem;color:var(--muted)">How we ranked: by NIRF 2025 engineering rank or band (NIRF only publishes exact ranks for the top 100; colleges within the same band are listed together). Only colleges that admit through COMEDK UGET are included. Other COMEDK colleges also appear in NIRF's 201–300 band; ask us for options that fit your rank.</p>
+<div class="note blue">${I("info")}<span><b>Not on this list, and why:</b> NMIT moved to NITTE Deemed University in 2024 and now admits through NUCAT; PES University admits through KCET and its own PESU quota, not COMEDK. See their pages: <a href="college-nitte-meenakshi-institute-of-technology.html">NMIT</a>, <a href="college-pes-university.html">PES University</a>.</span></div>
+<h2>How COMEDK admission works</h2>
+<p>COMEDK UGET is one exam for the COMEDK quota seats in private, unaided engineering colleges in Karnataka. It is open to students from every state. After the result, you register for counselling, fill college and branch choices, and seats are allotted round by round based on your rank. The same colleges also fill seats through KCET (for Karnataka students) and management quota.</p>
+${journey(["Class 12 (PCM)", "COMEDK UGET exam", "Result & rank", "Choice filling", "Seat allotment rounds", "Report to college"])}
+<p><a href="exam-comedk.html">Full COMEDK UGET guide: eligibility, pattern and dates →</a></p>
+</div><aside class="aside-sticky"><div class="lead-card">${leadForm("aside-form", { title: "Check your COMEDK options", sub: "Share your rank. We'll show the realistic colleges and branches. Free.", course: COURSE_OPTIONS[0] })}</div></aside></div></section>
+<section class="section soft"><div class="container"><div class="section-head"><h2>College-by-college details</h2><p class="lead">Tap a college for its branches, admission routes, address, hostel, accreditation and official sources.</p></div>
+<div class="grid g3">${cards}</div></div></section>
+${daBanner(COURSE_OPTIONS[0])}
+${faqBlock(faqs, "COMEDK colleges: questions parents ask")}
+${ctaBand(COURSE_OPTIONS[0])}`;
+  page("comedk-colleges.html", { title: [`Top COMEDK Colleges ${YEAR + 1}: NIRF Ranked List`, `Top COMEDK Colleges ${YEAR + 1}`], description: `Top COMEDK colleges for ${ac} ranked by NIRF 2025: RVCE, BMSCE, MSRIT and more, with COMEDK college codes, NAAC grades, branches and admission routes.`, body, course: COURSE_OPTIONS[0],
+    schema: [faqSchema(faqs), crumbSchema([["Engineering", "engineering.html"], ["Top COMEDK colleges"]], "comedk-colleges.html"), { "@context": "https://schema.org", "@type": "ItemList", name: `Top COMEDK colleges ${YEAR + 1}`, itemListElement: list.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`college-${c.slug}.html`), name: c.name })) }] });
 }
 
 // ===== EXAM PAGES =====
@@ -527,6 +579,7 @@ function buildExam(slug, e) {
 <tr><th>Full name</th><td>${esc(e.full)}</td></tr><tr><th>Conducting body</th><td>${esc(e.body)}</td></tr><tr><th>Courses</th><td>${esc(e.forCourses)}</td></tr><tr><th>Eligibility</th><td>${esc(e.eligibility)}</td></tr><tr><th>Exam pattern</th><td>${esc(e.pattern)}</td></tr><tr><th>Usual schedule</th><td>${esc(e.when)}</td></tr><tr><th>Official website</th><td><a href="${esc(e.site)}" target="_blank" rel="noopener nofollow">${esc(e.site.replace("https://", ""))} ↗</a></td></tr>
 </tbody></table></div>
 ${leads.length ? `<h2>Courses you can get through ${esc(e.name)}</h2><div class="grid g2">${leads.map((c) => `<a class="card" href="${c.slug}.html"><h3>${esc(c.name)}</h3><p>${esc(c.full)}</p></a>`).join("")}</div>` : ""}
+${slug === "comedk" ? `<div class="note blue mt-2">${I("award")}<span><a href="comedk-colleges.html"><b>Top COMEDK colleges ${YEAR + 1}, ranked by NIRF →</b></a></span></div>` : ""}
 ${accepts.length ? `<h2>Recommended colleges accepting ${esc(e.name)}</h2><div class="grid g2">${accepts.map((c) => `<a class="card" href="college-${c.slug}.html"><h3>${esc(c.name)}</h3><p>${esc(c.city)}, ${esc(c.state)}</p></a>`).join("")}</div>` : ""}
 <div class="note blue mt-2">${I("info")}<span>Dates, pattern and eligibility can change each year. Always confirm on the official website. Edumentor360 keeps families updated during counselling.</span></div>
 </div><aside class="aside-sticky"><div class="lead-card">${leadForm("aside-form", { title: `${e.name} counselling help`, sub: "Score-wise college list & counselling strategy. Free.", course })}</div></aside></div></section>
@@ -673,7 +726,7 @@ buildHome(); buildAfter10(); buildAfter12();
 Object.values(streams).forEach(buildStream);
 Object.values(courses).forEach(buildCourse);
 Object.values(branches).forEach(buildBranch);
-colleges.forEach(buildCollege); buildCollegesIndex();
+colleges.forEach(buildCollege); buildCollegesIndex(); buildComedk();
 Object.entries(exams).forEach(([k, e]) => buildExam(k, e)); buildExamsIndex();
 buildStatic();
 buildLanding({ file: "admission-engineering.html", course: COURSE_OPTIONS[0], group: "engineering", h1: `B.Tech Admission ${ac}: Get Into a Reputed Engineering College`, lead: "Low JEE or CET rank? Confused between COMEDK, management quota and university exams? Get a free, personalised college plan from an Edumentor360 mentor.", points: ["CSE, AI & ML, ECE and all branches", "COMEDK, KCET, JEE & management quota guidance", "Top colleges in Bengaluru, Manipal, Vellore, Chennai & more", "Transparent process with fees paid to the college"], faqs: courses.engineering.faqs });
