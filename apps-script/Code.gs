@@ -7,6 +7,9 @@
  *  4. Deploy → New deployment → type "Web app"
  *       Execute as: Me    |    Who has access: Anyone
  *  5. Copy the Web App URL into src/config.js → sheetUrl, then run: node src/build.js
+ *  6. Website posts: a "Posts" tab is created automatically. See docs/Content-Guide.md.
+ *  After editing this script later: Deploy → Manage deployments → Edit → Version: New version → Deploy
+ *  (keeps the same URL).
  */
 const SHEET_NAME = "Leads";
 const FEEDBACK_SHEET = "Feedback";
@@ -42,5 +45,30 @@ function doPost(e) {
     return out({ ok: true });
   } finally { lock.releaseLock(); }
 }
-function doGet() { return out({ ok: true, service: "edumentor-leads" }); }
+// ---- Website content: the team writes posts in the "Posts" tab; the website reads published ones. ----
+const POSTS_SHEET = "Posts";
+const POST_COLUMNS = ["date", "type", "title", "summary", "content", "image_url", "link", "status", "show_as_banner", "banner_until", "slug", "author"];
+function setupPostsSheet() { // run once from the Apps Script editor (or it runs on first website visit)
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(POSTS_SHEET) || ss.insertSheet(POSTS_SHEET);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(POST_COLUMNS); sh.setFrozenRows(1); sh.getRange(1, 1, 1, POST_COLUMNS.length).setFontWeight("bold");
+    const rule = (list) => SpreadsheetApp.newDataValidation().requireValueInList(list, true).build();
+    sh.getRange("B2:B1000").setDataValidation(rule(["News", "Blog", "Announcement"]));
+    sh.getRange("H2:H1000").setDataValidation(rule(["Draft", "Published"]));
+    sh.getRange("I2:I1000").setDataValidation(rule(["No", "Yes"]));
+    sh.getRange("A2:A1000").setNumberFormat("yyyy-mm-dd"); sh.getRange("J2:J1000").setNumberFormat("yyyy-mm-dd");
+    sh.getRange("E2:E1000").setWrap(true); sh.setColumnWidth(5, 420); sh.setColumnWidth(3, 260); sh.setColumnWidth(4, 300);
+  }
+  return sh;
+}
+function doGet(e) {
+  if (!e || !e.parameter || e.parameter.action !== "posts") return out({ ok: true, service: "edumentor360" });
+  const sh = setupPostsSheet();
+  const rows = sh.getDataRange().getValues();
+  const head = rows.shift().map(String);
+  const posts = rows.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] instanceof Date ? Utilities.formatDate(r[i], "Asia/Kolkata", "yyyy-MM-dd") : String(r[i] == null ? "" : r[i])])))
+    .filter((p) => p.status === "Published" && p.title);
+  return out({ ok: true, posts: posts });
+}
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

@@ -145,7 +145,7 @@ function header(lp) {
   <a href="after-10th.html">After 10th</a><a href="after-12th.html">After 12th</a>
   <div class="dd"><button aria-haspopup="true">Streams ${I("chevron")}</button><div class="dd-menu">${streamLinks}</div></div>
   <div class="dd"><button aria-haspopup="true">Courses ${I("chevron")}</button><div class="dd-menu">${popular}<a href="after-12th.html"><span class="dd-ic" style="background:#334155">${I("search")}</span><span>All courses<small>Every option after 12th</small></span></a></div></div>
-  <a href="exams.html">Exams</a><a href="colleges.html">Colleges</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+  <a href="exams.html">Exams</a><a href="colleges.html">Colleges</a><a href="updates.html">News</a><a href="about.html">About</a><a href="contact.html">Contact</a>
   <button class="btn btn-primary btn-sm header-cta" data-open-lead>Free Counselling</button>
 </nav>
 <button class="menu-btn" aria-label="Open menu" aria-expanded="false">${I("menu")}</button>
@@ -161,7 +161,7 @@ function footer(lp) {
 <ul><li>${I("pin")} ${esc(C.address)}</li><li><a href="${tel}">${esc(C.phone)}</a></li>${C.email ? `<li>${mailLink}</li>` : ""}<li>${esc(C.hours)}</li></ul>${soc ? `<p class="mt-1">${soc}</p>` : ""}</div>
 <div><h4>Streams</h4><ul><li><a href="after-10th.html">After 10th</a></li><li><a href="after-12th.html">After 12th</a></li>${Object.values(streams).map((s) => `<li><a href="${s.slug}.html">${esc(s.name)}</a></li>`).join("")}</ul></div>
 <div><h4>Popular Courses</h4><ul>${["engineering", "mbbs", "md-ms", "bds", "bba", "mba", "law", "design"].map((k) => `<li><a href="${k}.html">${esc(courses[k].name)}</a></li>`).join("")}</ul></div>
-<div><h4>Company</h4><ul><li><a href="about.html">About Edumentor360</a></li><li><a href="colleges.html">Colleges</a></li><li><a href="exams.html">Entrance Exams</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="feedback.html">Share Feedback</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Disclaimer</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="about.html">About Edumentor360</a></li><li><a href="colleges.html">Colleges</a></li><li><a href="exams.html">Entrance Exams</a></li><li><a href="updates.html">News &amp; Updates</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="feedback.html">Share Feedback</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Disclaimer</a></li></ul></div>
 </div>${disc}
 <div class="foot-bottom"><span>© <span data-year>${YEAR}</span> ${esc(C.brand)}. All rights reserved.${C.gstin ? ` GSTIN: ${esc(C.gstin)}` : ""}</span><span>Made for students &amp; parents across India</span></div></div></footer>`;
 }
@@ -214,6 +214,7 @@ ${tracking()}
 <body${noPopup ? " data-no-popup" : ""}>
 <a class="sr-only" href="#main">Skip to content</a>
 ${header(lp)}
+<!--ANNOUNCE-->
 <main id="main">${body}</main>
 ${footer(lp)}
 ${modal}
@@ -272,7 +273,7 @@ function buildHome() {
 <section class="hero"><div class="container hero-grid">
 <div><p class="kicker">Planning <span class="rotator" data-words="engineering|MBBS|MD / MS|BDS|MBA|BBA|law|design">engineering</span> admission for ${ac}?</p>
 <h1>Choosing a college is a big decision. <span class="hl">You don't have to make it alone.</span></h1>
-<p class="lead">Edumentor360's mentors sit with students and parents, look honestly at the marks, the ranks and the budget, and help you choose a course and a college that actually fits. Engineering, medical, management, law, design: after Class 10 or after Class 12.</p>
+<p class="lead">Edumentor360's mentors sit with students and parents, look honestly at the marks, the ranks and the budget, and help you choose a course and a college that actually fits. Engineering, medical, management, law, design: after Class 10 or after Class 12. Based in ${esc(C.city)}, helping families from all over India.</p>
 <div class="btn-row"><button class="btn btn-primary" data-open-lead>Request a call back</button><a class="btn btn-ghost" href="${tel}">${I("phone")} ${esc(C.phone)}</a></div>
 <p class="hero-small">The first call is free. Parents welcome.</p>
 </div>
@@ -309,6 +310,7 @@ ${collegeBand("engineering", { title: "Engineering colleges we often recommend" 
 <div><ul class="wont">${wont}</ul>
 <div class="team-note"><p>${esc(C.teamNote)}</p><p class="hand sign">${esc(C.teamSignoff)}</p></div></div></div></section>
 
+<!--LATEST-->
 <section class="section"><div class="container"><div class="section-head"><h2>Courses parents ask us about most</h2></div>
 <div class="crows">${popular}</div><p class="mt-2"><a href="after-12th.html">See every course after 12th →</a></p></div></section>
 
@@ -323,8 +325,8 @@ ${reviewsSection()}
 ${faqBlock(faqs, "Questions parents ask us")}
 ${ctaBand()}`;
   page("index.html", {
-    title: [`${C.brand}: Admission Counselling After 10th & 12th`, `${C.brand}: College Admission Counselling`],
-    description: `${C.brand} mentors students after 10th & 12th: stream selection, career guidance, JEE/NEET/CET planning and admissions to good engineering, MBBS, MD/MS & management colleges. First call free.`,
+    title: [`College Admission Consultant in ${C.city}`, `Admission Consultant in ${C.city}`],
+    description: `${C.brand} is a college admission consultant in ${C.city}: engineering (COMEDK, KCET, management quota), MBBS & NEET counselling, MBA and career guidance after 10th & 12th.`,
     body, schema: [faqSchema(faqs), { "@context": "https://schema.org", "@type": "WebSite", name: C.brand, url: C.domain }],
   });
 }
@@ -629,6 +631,16 @@ ${C.email ? `<a class="card" href="mailto:${esc(C.email)}"><span class="ic-tile 
 <div class="form-success" role="status"><div class="ok">${I("check")}</div><h3>Thank you for taking the time.</h3><p>We read every response. If you left your number and something needs fixing, we'll call you.</p><a class="btn btn-ghost" href="index.html">Back to home</a></div>
 </div></div></section>` });
 
+  page("updates.html", { title: ["Admission News, Updates & Blog", "Admission News & Updates"], description: `Latest admission news, counselling dates, exam updates and guidance articles from the ${C.brand} team for students and parents.`, schema: [crumbSchema([["News & Updates"]], "updates.html")],
+    body: `${pageHero({ crumbItems: [["News & Updates"]], eyebrow: "News & updates", h1: "Admission news, dates and guidance", lead: "Counselling dates, exam notices, college updates and practical articles, written by our team for students and parents.", ctas: false })}
+<section class="section"><div class="container"><!--UPDATES--><noscript></noscript></div></section>${ctaBand()}` });
+  // Template for team posts; the Cloudflare Worker fills in __T__, __D__, __s__ and <!--POST--> from the Google Sheet.
+  page("update-__s__.html", { title: "__T__", description: "__D__", noindex: true, ogType: "article",
+    body: `<section class="section"><div class="container upost">${crumbs([["News & Updates", "updates.html"], ["__T__"]])}
+<p class="umeta mt-2"><span class="utype">__TYPE__</span> · __DATE__ · __AUTHOR__</p><h1>__T__</h1>
+<div class="with-aside"><article class="prose"><!--POST--></article><aside class="aside-sticky"><div class="lead-card">${leadForm("aside-form", { title: "Questions about this?", sub: "Ask a mentor. The first call is free." })}</div></aside></div>
+<!--MORE--></div></section>` });
+
   page("thank-you.html", { title: "Thank You – We'll Call You Shortly", description: "Thank you for contacting Edumentor360.", noindex: true, noPopup: true,
     body: `<section class="section"><div class="container center" style="max-width:720px"><div class="form-success" style="display:block"><div class="ok">${I("check")}</div><h1>Thank you! Your request is received.</h1><p class="lead" style="margin:0 auto 24px">An Edumentor360 admission mentor will call you shortly${C.hours ? ` (${esc(C.hours)})` : ""}. Keep your marks card and entrance scores handy.</p>
 <div class="btn-row" style="justify-content:center"><a class="btn btn-wa" href="${wa("Hi Edumentor360, I just submitted my details on your website.")}" target="_blank" rel="noopener">${I("whatsapp")} WhatsApp us now</a><a class="btn btn-ghost" href="after-12th.html">Explore courses</a></div></div></div></section>
@@ -672,7 +684,7 @@ buildLanding({ file: "admission-mba.html", course: COURSE_OPTIONS[8], group: "ma
 const today = new Date().toISOString().slice(0, 10);
 const prio = (f) => (f === "index.html" ? "1.0" : /^(after-|pcm|pcb|pcmb|commerce|arts|engineering\.html|mbbs|colleges|exams)/.test(f) ? "0.9" : "0.7");
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p !== "404.html").map((p) => `<url><loc>${abs(p)}</loc><lastmod>${today}</lastmod><priority>${prio(p)}</priority></url>`).join("\n")}\n</urlset>\n`);
-fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /thank-you\nDisallow: /admission-\n\n# AI search crawlers are welcome\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${C.domain}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /thank-you\nDisallow: /admission-\n\n# AI search crawlers are welcome\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${C.domain}/sitemap.xml\nSitemap: ${C.domain}/sitemap-updates.xml\n`);
 fs.writeFileSync(path.join(OUT, "llms.txt"), `# ${C.brand}\n\n> ${C.brand} is an Indian education consultancy that mentors students after Class 10 and Class 12. It offers career counselling, stream and course selection, entrance exam and counselling planning, college shortlisting, and admission guidance (including management quota and direct admission where legitimately available) for engineering, medical (MBBS, BDS, MD/MS), management, law and design. Contact: ${C.phone}, ${C.email}, ${C.address}.\n\n## Guides\n- [Career options after 10th](${abs("after-10th.html")})\n- [Courses after 12th](${abs("after-12th.html")})\n${Object.values(streams).map((s) => `- [${s.name} stream guide](${abs(s.slug + ".html")})`).join("\n")}\n\n## Courses\n${Object.values(courses).map((c) => `- [${c.name} (${c.full})](${abs(c.slug + ".html")}): ${c.duration}`).join("\n")}\n\n## Engineering branches\n${Object.values(branches).map((b) => `- [${b.name}](${abs("engineering-" + b.slug + ".html")})`).join("\n")}\n\n## Entrance exams\n${Object.entries(exams).map(([k, e]) => `- [${e.name}](${abs("exam-" + k + ".html")}): ${e.forCourses}`).join("\n")}\n\n## Colleges\n${colleges.map((c) => `- [${c.name}, ${c.city}](${abs("college-" + c.slug + ".html")})`).join("\n")}\n`);
 
 // IndexNow (Bing, which also feeds ChatGPT search): key file must be served at /<key>.txt

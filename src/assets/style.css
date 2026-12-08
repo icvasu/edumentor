@@ -485,3 +485,27 @@ a.card:hover,.ccard:hover{transform:none;box-shadow:var(--shadow-lg)}
 .ccard-top .city{font-size:.8rem}
 .logo small{font-size:.75rem;letter-spacing:.04em}
 .updated{margin:12px 0 0;font-size:.85rem;color:#9fb3d4}
+
+/* ===== News, blog & announcements (rendered by the Cloudflare Worker from the Sheet) ===== */
+.announce{background:var(--accent-soft);border-bottom:1px solid #fde3a7}
+.announce .container{display:flex;align-items:center;gap:12px;min-height:46px;padding-top:8px;padding-bottom:8px}
+.announce a{color:#713f12;font-weight:600}
+.announce-tag{flex:none;background:#b45309;color:#fff;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px}
+.ugrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.ugrid{grid-template-columns:1fr 1fr}}@media (max-width:600px){.ugrid{grid-template-columns:1fr}}
+.ucard{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:inherit;text-decoration:none!important;transition:box-shadow .2s}
+.ucard:hover{box-shadow:var(--shadow-lg)}
+.ucard img,.ucard-ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ucard-ph{display:grid;place-items:center;font-family:"Outfit",var(--font);font-weight:800;font-size:1.6rem;color:#fff;background:var(--navy)}
+.ucard-ph.t-blog{background:#065f46}.ucard-ph.t-announcement{background:#b45309}
+.ucard-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.ucard-body b{color:var(--ink);font-family:"Outfit",var(--font);font-size:1.08rem;line-height:1.3}
+.usum{color:var(--muted);font-size:.95rem}
+.umeta{font-size:.85rem;color:var(--muted)}
+.utype{font-weight:700;color:var(--brand)}
+.utype.t-blog{color:#047857}.utype.t-announcement{color:#b45309}
+.utabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.utab{padding:10px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-weight:600;text-decoration:none!important;min-height:44px;display:inline-flex;align-items:center}
+.utab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.upost h1{font-size:clamp(1.8rem,3.6vw,2.6rem);max-width:900px}
+.upost-img{width:100%;border-radius:var(--radius);margin:0 0 20px}

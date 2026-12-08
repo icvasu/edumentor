@@ -22,21 +22,9 @@ const files = {};
   }
 })(DIST);
 
-const worker = `const F = ${JSON.stringify(files)};
-const SEC = { "X-Frame-Options": "SAMEORIGIN", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=()" };
-function body(f) { if (!f[1]) return f[2]; const s = atob(f[2]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
-export default {
-  async fetch(req) {
-    const url = new URL(req.url); let p = decodeURIComponent(url.pathname);
-    if (p.length > 1 && p.endsWith("/")) return Response.redirect(url.origin + p.slice(0, -1) + url.search, 301);
-    if (p === "/index.html") return Response.redirect(url.origin + "/" + url.search, 301);
-    const key = p === "/" ? "/index.html" : F[p] ? p : F[p + ".html"] ? p + ".html" : null;
-    const f = key ? F[key] : F["/404.html"];
-    const h = new Headers(SEC); h.set("Content-Type", f[0]);
-    h.set("Cache-Control", key && key.startsWith("/assets/") ? "public, max-age=604800" : "public, max-age=300");
-    return new Response(req.method === "HEAD" ? null : body(f), { status: key ? 200 : 404, headers: h });
-  },
-};`;
+const C = require("../src/config");
+const handler = fs.readFileSync(path.join(__dirname, "..", "src", "worker", "handler.js"), "utf8");
+const worker = `const F = ${JSON.stringify(files)};\nconst CONTENT_URL = ${JSON.stringify(C.sheetUrl || "")};\nconst SITE = ${JSON.stringify(C.domain)};\n` + handler;
 
 const api = (p, init = {}) => fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}${p}`, { ...init, headers: { Authorization: `Bearer ${TOKEN}`, ...(init.headers || {}) } }).then((r) => r.json());
 
