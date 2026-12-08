@@ -75,6 +75,8 @@ function fileBody(f) { if (!f[1]) return f[2]; const s = atob(f[2]), b = new Uin
 export default {
   async fetch(req) {
     const url = new URL(req.url); const p = decodeURIComponent(url.pathname);
+    // One canonical host: www → bare domain (permanent)
+    if (url.hostname.startsWith("www.")) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
     if (p.length > 1 && p.endsWith("/")) return Response.redirect(url.origin + p.slice(0, -1) + url.search, 301);
     if (p === "/index.html") return Response.redirect(url.origin + "/" + url.search, 301);
 
