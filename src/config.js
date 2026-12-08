@@ -9,7 +9,7 @@
 module.exports = {
   brand: "Edumentor360",
   tagline: "Mentorship that gets students into the right college",
-  domain: "https://edumentor360.com",
+  domain: "https://edumentor360.in",
 
   // ---- Contact (shown on every page — must be real) ----
   phone: "+91 95182 47644",
