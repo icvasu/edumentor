@@ -26,6 +26,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const abs = (p) => `${C.domain}/${p === "index.html" ? "" : p.replace(/\.html$/, "")}`;
 const tel = `tel:${C.phoneRaw}`;
+const ADDRESS = C.address || `${C.city}, India`; // city only until the office address is provided
 const mailLink = C.email ? `${mailLink}` : `<a href="tel:${C.phoneRaw}">${esc(C.phone)}</a> (call or WhatsApp)`;
 const wa = (msg = "Hi Edumentor360, I need admission guidance.") => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
@@ -135,7 +136,7 @@ const orgSchema = {
   logo: `${C.domain}/assets/img/logo-512.png`, image: `${C.domain}/assets/img/og-image.png`, priceRange: "Free first consultation",
   ...(C.openingHours ? { openingHours: C.openingHours } : {}),
   description: "Edumentor360 is an education consultancy offering career counselling and college admission mentorship for students after Class 10 and Class 12, covering engineering, medical (MBBS, PG), management, law and design admissions in India.",
-  telephone: C.phoneRaw, ...(C.email ? { email: C.email } : {}), address: { "@type": "PostalAddress", streetAddress: C.address, addressLocality: C.city, addressCountry: "IN" },
+  telephone: C.phoneRaw, ...(C.email ? { email: C.email } : {}), address: { "@type": "PostalAddress", ...(C.address ? { streetAddress: C.address } : {}), addressLocality: C.city, addressCountry: "IN" },
   areaServed: "IN", sameAs: Object.values(C.social).filter(Boolean), ...(C.foundedYear ? { foundingDate: C.foundedYear } : {}),
 };
 
@@ -159,11 +160,11 @@ function header(lp) {
 
 function footer(lp) {
   const disc = `<p class="disclaimer">${esc(C.brand)} is an independent education counselling and admission guidance service. We are not affiliated with, and do not represent, any university, college or examination body unless stated. College names, logos and trademarks belong to their owners. Admissions are subject to each institution's eligibility rules and to government and regulatory norms (including NEET for medical seats). We never promise guaranteed seats. Fees are paid directly to the institution against an official receipt. Course, exam and college information is for guidance; always confirm the latest details on the official websites.</p>`;
-  if (lp) return `<footer class="footer"><div class="container"><div class="foot-bottom" style="margin-top:0;border:0;padding:0"><span>© <span data-year>${YEAR}</span> ${esc(C.brand)} · ${esc(C.address)}</span><span><a href="privacy-policy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></span></div>${disc}</div></footer>`;
+  if (lp) return `<footer class="footer"><div class="container"><div class="foot-bottom" style="margin-top:0;border:0;padding:0"><span>© <span data-year>${YEAR}</span> ${esc(C.brand)} · ${esc(ADDRESS)}</span><span><a href="privacy-policy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></span></div>${disc}</div></footer>`;
   const soc = Object.entries(C.social).filter(([, v]) => v).map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${k[0].toUpperCase() + k.slice(1)}</a>`).join(" · ");
   return `<footer class="footer"><div class="container"><div class="foot-grid">
 <div><a class="logo" href="index.html"><span class="logo-mark">${I("cap")}</span><span>${esc(C.brand)}</span></a><p class="mt-1">${esc(C.tagline)}. Honest career counselling and admission guidance for students and parents.</p>
-<ul><li>${I("pin")} ${esc(C.address)}</li><li><a href="${tel}">${esc(C.phone)}</a></li>${C.email ? `<li>${mailLink}</li>` : ""}<li>${esc(C.hours)}</li></ul>${soc ? `<p class="mt-1">${soc}</p>` : ""}</div>
+<ul><li>${I("pin")} ${esc(ADDRESS)}</li><li><a href="${tel}">${esc(C.phone)}</a></li>${C.email ? `<li>${mailLink}</li>` : ""}<li>${esc(C.hours)}</li></ul>${soc ? `<p class="mt-1">${soc}</p>` : ""}</div>
 <div><h4>Streams</h4><ul><li><a href="after-10th.html">After 10th</a></li><li><a href="after-12th.html">After 12th</a></li>${Object.values(streams).map((s) => `<li><a href="${s.slug}.html">${esc(s.name)}</a></li>`).join("")}</ul></div>
 <div><h4>Popular Courses</h4><ul>${["engineering", "mbbs", "md-ms", "bds", "bba", "mba", "law", "design"].map((k) => `<li><a href="${k}.html">${esc(courses[k].name)}</a></li>`).join("")}</ul></div>
 <div><h4>Company</h4><ul><li><a href="about.html">About Edumentor360</a></li><li><a href="colleges.html">Colleges</a></li><li><a href="exams.html">Entrance Exams</a></li><li><a href="updates.html">News &amp; Updates</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="feedback.html">Share Feedback</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Disclaimer</a></li></ul></div>
@@ -610,7 +611,7 @@ function buildStatic() {
 <h2>Our mission</h2><p>Every year, lakhs of students choose a course or college based on rumours, pressure or incomplete information. ${esc(C.brand)} exists to change that. We give every student a mentor who explains every option in plain language and helps the family choose what truly fits.</p>
 <h2>What we do</h2>${checks(["Career counselling after Class 10 and Class 12", "Stream, course and branch selection", "Entrance exam and counselling-round planning (JEE, NEET, CETs, COMEDK, CUET and more)", "College shortlisting by score, location and budget", "Guidance on management quota, NRI quota and direct admission where legitimately available", "Application, documentation, fee payment guidance and settling into college"])}
 <h2>Our promise to parents</h2>${checks(["We never promise 'guaranteed' seats", "We explain every fee, and fees are paid directly to the college against an official receipt", "We recommend what fits the student, not what is easiest to sell", "We respect your privacy and never sell your data"])}
-<h2>Visit us</h2><p>${I("pin")} ${esc(C.address)}<br>${esc(C.hours)}</p>
+<h2>Visit us</h2><p>${I("pin")} ${esc(ADDRESS)}<br>${esc(C.hours)}</p>
 </div><aside class="aside-sticky"><div class="lead-card">${leadForm("aside-form")}</div></aside></div></section>${ctaBand()}` });
 
   page("contact.html", { title: `Contact ${C.brand} – Free Admission Counselling`, description: `Call, WhatsApp or visit ${C.brand} for free career counselling and college admission guidance. ${C.phone} · ${C.email}`, schema: [crumbSchema([["Contact"]], "contact.html")],
@@ -620,9 +621,9 @@ function buildStatic() {
 <a class="card" href="${tel}"><span class="ic-tile sm" style="background:#1d4ed8">${I("phone")}</span><h3>Call us</h3><p>${esc(C.phone)}</p></a>
 <a class="card" href="${wa()}" target="_blank" rel="noopener"><span class="ic-tile sm" style="background:#16a34a">${I("whatsapp")}</span><h3>WhatsApp</h3><p>Chat with a mentor</p></a>
 ${C.email ? `<a class="card" href="mailto:${esc(C.email)}"><span class="ic-tile sm" style="background:#7c3aed">${I("mail")}</span><h3>Email</h3><p>${esc(C.email)}</p></a>` : ""}
-<div class="card"><span class="ic-tile sm" style="background:#d97706">${I("pin")}</span><h3>Office</h3><p>${esc(C.address)}<br>${esc(C.hours)}</p></div>
+<div class="card"><span class="ic-tile sm" style="background:#d97706">${I("pin")}</span><h3>Office</h3><p>${esc(ADDRESS)}<br>${esc(C.hours)}</p></div>
 </div>
-<div class="mt-2" style="border-radius:16px;overflow:hidden;border:1px solid var(--line)"><iframe title="Office location map" src="https://www.google.com/maps?q=${encodeURIComponent(C.address)}&output=embed" width="100%" height="320" style="border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+${C.address ? `<div class="mt-2" style="border-radius:16px;overflow:hidden;border:1px solid var(--line)"><iframe title="Office location map" src="https://www.google.com/maps?q=${encodeURIComponent(C.address)}&output=embed" width="100%" height="320" style="border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>` : ""}
 </div><aside><div class="lead-card">${leadForm("contact-form", { title: "Send us your details" })}</div></aside></div></section>` });
 
   const legal = (file, title, html) => page(file, { title, description: `${title} of ${C.brand}.`, body: `<section class="section"><div class="container prose" style="max-width:820px">${crumbs([[title]])}<h1 class="mt-2">${title}</h1>${html}</div></section>` });
@@ -630,7 +631,7 @@ ${C.email ? `<a class="card" href="mailto:${esc(C.email)}"><span class="ic-tile 
   const go = C.grievanceOfficer || {};
   legal("privacy-policy.html", "Privacy Policy", `<p><b>Last updated:</b> ${new Date().toISOString().slice(0, 10)}</p>
 <p>This policy explains what personal data ${esc(org)} ("${esc(C.brand)}", "we") collects through ${esc(C.domain.replace(/^https?:\/\//, ""))}, our advertisements and our lead forms (including Google and Meta/Facebook/Instagram lead forms), why we collect it, and the choices you have. It is written to follow India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the Information Technology Act, 2000 and its rules.</p>
-<h2>1. Who we are</h2><p>${esc(org)} provides education counselling and college admission guidance. Address: ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: ${mailLink}.</p>
+<h2>1. Who we are</h2><p>${esc(org)} provides education counselling and college admission guidance. Address: ${esc(ADDRESS)}. Phone: ${esc(C.phone)}. Email: ${mailLink}.</p>
 <h2>2. What we collect</h2><ul>
 <li><b>Details you give us:</b> name, mobile number, email (optional), city, the course you're interested in, whether you are a student or parent, and anything you write in a message or feedback form.</li>
 <li><b>Ad and visit information:</b> the page you were on, the page you first landed on, the referring website, and campaign tags such as UTM parameters, Google click ID (gclid) and Meta click ID (fbclid).</li>
@@ -658,7 +659,7 @@ ${C.email ? `<a class="card" href="mailto:${esc(C.email)}"><span class="ic-tile 
 <h2>8. Your rights</h2><p>You can ask us to: see the data we hold about you; correct or update it; delete it; or stop contacting you. You can also withdraw your consent at any time. Write to ${mailLink} or reply "STOP" to any of our WhatsApp messages. We will respond within 30 days.</p>
 <h2>9. Grievance officer</h2><p>If you have a concern about how we handle your data, contact our Grievance Officer${go.name ? `, <b>${esc(go.name)}</b>` : ""}, at ${(go.email || C.email) ? `<a href="mailto:${esc(go.email || C.email)}">${esc(go.email || C.email)}</a> or ` : ""}${esc(C.phone)}. If you are not satisfied with our response, you may approach the Data Protection Board of India.</p>
 <h2>10. Changes to this policy</h2><p>We may update this policy from time to time. The latest version will always be on this page with its "last updated" date.</p>
-<h2>11. Contact</h2><p>${esc(org)}, ${esc(C.address)}. Phone: ${esc(C.phone)}. Email: ${mailLink}.</p>`);
+<h2>11. Contact</h2><p>${esc(org)}, ${esc(ADDRESS)}. Phone: ${esc(C.phone)}. Email: ${mailLink}.</p>`);
   legal("terms.html", "Terms & Disclaimer", `<h2>Nature of service</h2><p>${esc(C.brand)} provides education counselling and admission guidance. We are not a university, college or examination body, and we are not their official representative unless explicitly stated.</p>
 <h2>No guarantee of admission</h2><p>Admission decisions are made solely by institutions and the authorities concerned, under applicable eligibility rules and regulations, including NEET for medical and dental courses. We do not guarantee admission to any course or college.</p>
 <h2>Fees</h2><p>Institution fees are paid directly to the institution against an official receipt. Any counselling service fee charged by ${esc(C.brand)} will be communicated in writing before services begin.</p>
@@ -738,7 +739,7 @@ const today = new Date().toISOString().slice(0, 10);
 const prio = (f) => (f === "index.html" ? "1.0" : /^(after-|pcm|pcb|pcmb|commerce|arts|engineering\.html|mbbs|colleges|exams)/.test(f) ? "0.9" : "0.7");
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p !== "404.html").map((p) => `<url><loc>${abs(p)}</loc><lastmod>${today}</lastmod><priority>${prio(p)}</priority></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /thank-you\nDisallow: /admission-\n\n# AI search crawlers are welcome\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${C.domain}/sitemap.xml\nSitemap: ${C.domain}/sitemap-updates.xml\n`);
-fs.writeFileSync(path.join(OUT, "llms.txt"), `# ${C.brand}\n\n> ${C.brand} is an Indian education consultancy that mentors students after Class 10 and Class 12. It offers career counselling, stream and course selection, entrance exam and counselling planning, college shortlisting, and admission guidance (including management quota and direct admission where legitimately available) for engineering, medical (MBBS, BDS, MD/MS), management, law and design. Contact: ${C.phone}, ${C.email}, ${C.address}.\n\n## Guides\n- [Career options after 10th](${abs("after-10th.html")})\n- [Courses after 12th](${abs("after-12th.html")})\n${Object.values(streams).map((s) => `- [${s.name} stream guide](${abs(s.slug + ".html")})`).join("\n")}\n\n## Courses\n${Object.values(courses).map((c) => `- [${c.name} (${c.full})](${abs(c.slug + ".html")}): ${c.duration}`).join("\n")}\n\n## Engineering branches\n${Object.values(branches).map((b) => `- [${b.name}](${abs("engineering-" + b.slug + ".html")})`).join("\n")}\n\n## Entrance exams\n${Object.entries(exams).map(([k, e]) => `- [${e.name}](${abs("exam-" + k + ".html")}): ${e.forCourses}`).join("\n")}\n\n## Colleges\n${colleges.map((c) => `- [${c.name}, ${c.city}](${abs("college-" + c.slug + ".html")})`).join("\n")}\n`);
+fs.writeFileSync(path.join(OUT, "llms.txt"), `# ${C.brand}\n\n> ${C.brand} is an Indian education consultancy that mentors students after Class 10 and Class 12. It offers career counselling, stream and course selection, entrance exam and counselling planning, college shortlisting, and admission guidance (including management quota and direct admission where legitimately available) for engineering, medical (MBBS, BDS, MD/MS), management, law and design. Contact: ${C.phone}${C.email ? `, ${C.email}` : ""}, ${ADDRESS}.\n\n## Guides\n- [Career options after 10th](${abs("after-10th.html")})\n- [Courses after 12th](${abs("after-12th.html")})\n${Object.values(streams).map((s) => `- [${s.name} stream guide](${abs(s.slug + ".html")})`).join("\n")}\n\n## Courses\n${Object.values(courses).map((c) => `- [${c.name} (${c.full})](${abs(c.slug + ".html")}): ${c.duration}`).join("\n")}\n\n## Engineering branches\n${Object.values(branches).map((b) => `- [${b.name}](${abs("engineering-" + b.slug + ".html")})`).join("\n")}\n\n## Entrance exams\n${Object.entries(exams).map(([k, e]) => `- [${e.name}](${abs("exam-" + k + ".html")}): ${e.forCourses}`).join("\n")}\n\n## Colleges\n${colleges.map((c) => `- [${c.name}, ${c.city}](${abs("college-" + c.slug + ".html")})`).join("\n")}\n`);
 
 // IndexNow (Bing, which also feeds ChatGPT search): key file must be served at /<key>.txt
 if (C.indexNowKey) fs.writeFileSync(path.join(OUT, `${C.indexNowKey}.txt`), C.indexNowKey);

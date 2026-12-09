@@ -16,7 +16,7 @@ module.exports = {
   phoneRaw: "+919518247644",
   whatsapp: "919518247644",          // assumed same as phone; change if WhatsApp is on another number
   email: "",                           // TODO: new email coming; hidden on the site while empty
-  address: "Office address, Area, City, State – PIN", // TODO: full office address (builds trust + Google Business Profile)
+  address: "",                         // TODO: full office address. While empty the site shows only the city.
   city: "Bengaluru",                   // TODO: your main city
   hours: "Mon–Sat, 9:30 AM – 7:30 PM",
   openingHours: "Mo-Sa 09:30-19:30",  // same hours in Google's format

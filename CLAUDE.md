@@ -6,7 +6,7 @@ Static site generator with zero dependencies. `node src/build.js` builds `dist/`
 - Templates, SEO meta and JSON-LD are all in `src/build.js`. Styles are in `src/assets/style.css`; behaviour (popup, forms, tracking) is in `src/assets/app.js`.
 - Leads go to a Google Sheet only (`apps-script/Code.gs` → `config.sheetUrl`). Do not add other lead stores.
 - Design system: `design-system/edumentor/MASTER.md` (from the ui-ux-pro-max skill). Fonts are Outfit (headings) and Work Sans (body); trust blue plus amber call-to-action buttons.
-- Hosting: Netlify (`netlify.toml`), build `node src/build.js`, publish `dist`.
+- Hosting: **Cloudflare Worker `edumentor360`** (domains edumentor360.in + www). Deploy: `node src/build.js && NODE_USE_ENV_PROXY=1 CLOUDFLARE_ACCOUNT_ID=338abdbad9a2794f6c9f2a939ab9b4b9 WORKER_NAME=edumentor360 node scripts/deploy-cloudflare.js`. The worker (`src/worker/handler.js`) also renders team posts from the Sheet's "Posts" tab. Netlify is not used (netlify.toml kept only as a fallback).
 
 ## Rules
 - Never write "guaranteed seat/admission", or imply admission to MBBS/BDS/MD/MS without NEET. Both break ad policies and the law.

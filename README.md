@@ -6,7 +6,7 @@ A static website: 106 pages, no dependencies, and it works on any host.
 ```
 node src/build.js        # outputs to dist/
 ```
-**Recommended free hosting: Cloudflare Pages.** Connect this GitHub repo, set build command `node src/build.js` and output directory `dist`. Every push redeploys automatically. Netlify also works (`netlify.toml` is included). Any static host (Hostinger, etc.) works by uploading `dist/`. On Netlify, Vercel and Cloudflare, `/pcm` serves `pcm.html` automatically, which gives clean URLs.
+**Live hosting: Cloudflare Worker `edumentor360`** serving edumentor360.in (deploy with `scripts/deploy-cloudflare.js`; see CLAUDE.md). Alternative: Cloudflare Pages. Connect this GitHub repo, set build command `node src/build.js` and output directory `dist`. Every push redeploys automatically. Netlify also works (`netlify.toml` is included). Any static host (Hostinger, etc.) works by uploading `dist/`. On Netlify, Vercel and Cloudflare, `/pcm` serves `pcm.html` automatically, which gives clean URLs.
 
 ## Edit content
 | What | File |
